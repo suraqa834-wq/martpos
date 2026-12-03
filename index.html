@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mart Barcode POS</title>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<style>
+  :root {
+    --bg: #070d14;
+    --card: #0f1924;
+    --card2: #162434;
+    --border: #253b52;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #22d3ee;
+    --ok: #10b981;
+    --warn: #f59e0b;
+    --bad: #f43f5e;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+  body { background: var(--bg); color: var(--text); padding: 12px; max-width: 960px; margin: 0 auto; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
+  h1 { font-size: 1.15rem; color: var(--accent); }
+  .sub { font-size: 0.76rem; color: var(--muted); }
+  .grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+  @media (min-width: 780px) { .grid { grid-template-columns: 1.15fr 0.85fr; } }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+  .card h2 { font-size: 0.92rem; color: var(--accent); margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+  label { display: block; font-size: 0.72rem; color: var(--muted); margin-bottom: 4px; }
+  input { width: 100%; padding: 9px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 0.88rem; }
+  input:focus { outline: none; border-color: var(--accent); }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+  .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+  .btn { padding: 9px 11px; border: none; border-radius: 8px; font-weight: 700; font-size: 0.78rem; cursor: pointer; }
+  .btn-ok { background: var(--ok); color: #042016; }
+  .btn-acc { background: var(--accent); color: #041d24; }
+  .btn-warn { background: var(--warn); color: #1f1302; }
+  .btn-bad { background: var(--bad); color: #fff; }
+  .btn-ghost { background: var(--card2); color: var(--text); border: 1px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; font-size: 0.78rem; margin-top: 8px; }
+  th, td { border-bottom: 1px solid var(--border); padding: 7px 5px; text-align: left; }
+  th { color: var(--muted); font-size: 0.7rem; }
+  .total-box { display: flex; justify-content: space-between; align-items: center; background: var(--card2); padding: 10px; border-radius: 10px; margin-top: 10px; }
+  .total-box strong { font-size: 1.15rem; color: var(--ok); }
+  .badge { font-size: 0.68rem; padding: 2px 8px; border-radius: 999px; background: var(--card2); color: var(--accent); border: 1px solid var(--border); }
+  .msg { font-size: 0.76rem; margin-top: 6px; min-height: 18px; color: var(--warn); }
+  #camWrap { display: none; margin-top: 8px; border: 1px solid var(--accent); border-radius: 10px; overflow: hidden; background: #000; }
+  #reader { width: 100%; }
+
+  /* 80mm Thermal Receipt */
+  #receipt { display: none; }
+  @media print {
+    body * { visibility: hidden; }
+    #receipt, #receipt * { visibility: visible; }
+    #receipt {
+      display: block; position: fixed; left: 0; top: 0; width: 78mm;
+      background: #fff; color: #000; font-family: monospace; font-size: 11px; padding: 4px;
+    }
+    #receipt h3 { text-align: center; font-size: 14px; margin-bottom: 4px; }
+    #receipt .line { border-top: 1px dashed #000; margin: 6px 0; }
+    #receipt .r-row { display: flex; justify-content: space-between; margin: 2px 0; }
+  }
+</style>
+</head>
+<body>
+
+  <header>
+    <div>
+      <h1>MART BARCODE POS</h1>
+      <div class="sub">Phone Camera Scan + USB Scanner • Auto Stock Minus • Slip Print • Data Transfer</div>
+    </div>
+    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+      <button class="btn btn-acc" onclick="exportBackup()">Export Data</button>
+      <button class="btn btn-ghost" onclick="document.getElementById('importFile').click()">Import Data</button>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)">
+    </div>
+  </header>
+
+  <!-- Camera Scanner Box -->
+  <div id="camWrap" class="card">
+    <h2>
+      <span id="camTitle">Camera Barcode Scanner</span>
+      <button class="btn btn-bad" style="padding:4px 9px;" onclick="stopCamera()">Close Camera</button>
+    </h2>
+    <div id="reader"></div>
+  </div>
+
+  <div class="grid">
+    <!-- Left: Counter Billing -->
+    <div>
+      <div class="card">
+        <h2>
+          <span>1. Counter Barcode Billing</span>
+          <span class="badge" id="itemCountBadge">0 Items</span>
+        </h2>
+        <label>USB Scanner ya Phone Camera se Scan karein</label>
+        <div style="display:flex; gap:6px;">
+          <input type="text" id="scanInput" placeholder="Scan barcode + Enter..." autocomplete="off" onkeydown="if(event.key==='Enter') handleScan()">
+          <button class="btn btn-acc" onclick="handleScan()">Add</button>
+          <button class="btn btn-warn" onclick="startCamera('bill')">Cam Scan</button>
+        </div>
+        <div class="msg" id="scanMsg"></div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th>Qty</th>
+              <th>Rate</th>
+              <th>Total</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="cartBody"></tbody>
+        </table>
+
+        <div class="total-box">
+          <span>Grand Total</span>
+          <strong id="grandTotal">Rs. 0</strong>
+        </div>
+
+        <div class="row" style="margin-top:10px; margin-bottom:0;">
+          <button class="btn btn-ok" onclick="completeSale(false)">Complete Bill</button>
+          <button class="btn btn-warn" onclick="completeSale(true)">Bill + Print Slip</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>2. Sales History</span>
+          <span class="badge" id="todayTotalBadge">Today: Rs. 0</span>
+        </h2>
+        <div id="billsList" style="font-size:0.78rem; color:var(--muted);">Abhi koi bill nahi bana.</div>
+      </div>
+    </div>
+
+    <!-- Right: Inventory Management -->
+    <div>
+      <div class="card">
+        <h2>
+          <span>3. Add / Scan Inventory Item</span>
+          <button class="btn btn-warn" style="padding:4px 9px;" onclick="startCamera('inv')">Scan Barcode (Cam)</button>
+        </h2>
+        <div class="row">
+          <div>
+            <label>Barcode Number</label>
+            <input type="text" id="invBarcode" placeholder="Scan ya type karein">
+          </div>
+          <div>
+            <label>Item Name</label>
+            <input type="text" id="invName" placeholder="e.g. Tea 40 / Cigarette">
+          </div>
+        </div>
+        <div class="row-3">
+          <div>
+            <label>Cost (Rs.)</label>
+            <input type="number" id="invCost" min="0" placeholder="0">
+          </div>
+          <div>
+            <label>Sell Price (Rs.)</label>
+            <input type="number" id="invSell" min="0" placeholder="0">
+          </div>
+          <div>
+            <label>Stock Qty</label>
+            <input type="number" id="invStock" min="0" value="10">
+          </div>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button class="btn btn-ok" style="flex:1;" onclick="saveInventoryItem()">Save Item</button>
+          <button class="btn btn-ghost" onclick="loadSampleItems()">+ Sample</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2><span>4. Inventory List (Click item to edit)</span></h2>
+        <input type="text" id="searchInv" placeholder="Naam ya barcode search karein..." oninput="renderInventory()">
+        <div style="max-height:320px; overflow-y:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Barcode / Name</th>
+                <th>Price</th>
+                <th>Stock</th>
+              </tr>
+            </thead>
+            <tbody id="invBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 80mm Thermal Slip -->
+  <div id="receipt">
+    <h3>MART RECEIPT</h3>
+    <div style="text-align:center;" id="rDate"></div>
+    <div class="line"></div>
+    <div id="rItems"></div>
+    <div class="line"></div>
+    <div class="r-row"><strong>TOTAL</strong><strong id="rTotal">Rs. 0</strong></div>
+    <div class="line"></div>
+    <div style="text-align:center;">Shukriya! Dobara tashreef layein</div>
+  </div>
+
+<script>
+  const DB_KEY = "mart_pos_github_v1";
+  let state = JSON.parse(localStorage.getItem(DB_KEY)) || { items: [], bills: [] };
+  let cart = [];
+  let html5Qr = null;
+  let camTarget = "inv";
+
+  function saveDB() {
+    localStorage.setItem(DB_KEY, JSON.stringify(state));
+    renderInventory();
+    renderBills();
+  }
+
+  function setMsg(text, type = "warn") {
+    const el = document.getElementById("scanMsg");
+    el.textContent = text;
+    el.style.color = type === "ok" ? "var(--ok)" : (type === "bad" ? "var(--bad)" : "var(--warn)");
+  }
+
+  // Phone Camera Barcode Scanner
+  function startCamera(target) {
+    camTarget = target;
+    document.getElementById("camWrap").style.display = "block";
+    document.getElementById("camTitle").textContent = target === "bill" ? "Scan for Billing" : "Scan for Inventory";
+    if (html5Qr) {
+      html5Qr.stop().catch(() => {});
+    }
+    html5Qr = new Html5Qrcode("reader");
+    html5Qr.start(
+      { facingMode: "environment" },
+      { fps: 10, qrbox: { width: 250, height: 120 } },
+      (decodedText) => {
+        stopCamera();
+        if (camTarget === "bill") {
+          document.getElementById("scanInput").value = decodedText;
+          handleScan();
+        } else {
+          fillInventoryForm(decodedText);
+          setMsg(`Camera scanned: ${decodedText}`, "ok");
+        }
+      },
+      () => {}
+    ).catch(err => {
+      setMsg("Camera open nahi hua (HTTPS link aur camera permission check karein).", "bad");
+    });
+  }
+
+  function stopCamera() {
+    document.getElementById("camWrap").style.display = "none";
+    if (html5Qr) {
+      html5Qr.stop().then(() => html5Qr.clear()).catch(() => {});
+      html5Qr = null;
+    }
+  }
+
+  function fillInventoryForm(code) {
+    document.getElementById("invBarcode").value = code;
+    const existing = state.items.find(x => x.barcode === code);
+    if (existing) {
+      document.getElementById("invName").value = existing.name;
+      document.getElementById("invCost").value = existing.cost;
+      document.getElementById("invSell").value = existing.sell;
+      document.getElementById("invStock").value = existing.stock;
+    } else {
+      document.getElementById("invName").value = "";
+      document.getElementById("invCost").value = "";
+      document.getElementById("invSell").value = "";
+      document.getElementById("invStock").value = "10";
+      document.getElementById("invName").focus();
+    }
+  }
+
+  function loadSampleItems() {
+    const samples = [
+      { barcode: "1001", name: "Tapal Danedar 40", cost: 35, sell: 40, stock: 50 },
+      { barcode: "1002", name: "Gold Leaf Pack", cost: 580, sell: 620, stock: 25 },
+      { barcode: "1003", name: "Super Biscuit", cost: 45, sell: 50, stock: 40 }
+    ];
+    samples.forEach(s => {
+      const idx = state.items.findIndex(x => x.barcode === s.barcode);
+      if (idx >= 0) state.items[idx] = s;
+      else state.items.push(s);
+    });
+    saveDB();
+    setMsg("3 sample items add ho gaye (1001, 1002, 1003).", "ok");
+  }
+
+  function handleScan() {
+    const inp = document.getElementById("scanInput");
+    const code = inp.value.trim();
+    inp.value = "";
+    inp.focus();
+    if (!code) return;
+
+    const item = state.items.find(x => x.barcode === code);
+    if (!item) {
+      fillInventoryForm(code);
+      setMsg(`Barcode "${code}" inventory mein nahi hai — right side mein naam/price daal kar Save karein.`, "warn");
+      return;
+    }
+
+    if (item.stock <= 0) {
+      setMsg(`"${item.name}" ka stock 0 hai!`, "bad");
+      return;
+    }
+
+    const c = cart.find(x => x.barcode === item.barcode);
+    if (c) {
+      if (c.qty + 1 > item.stock) {
+        setMsg(`Sirf ${item.stock} stock baqi hai.`, "bad");
+        return;
+      }
+      c.qty += 1;
+    } else {
+      cart.push({ barcode: item.barcode, name: item.name, price: item.sell, qty: 1 });
+    }
+    setMsg(`Added: ${item.name} — Rs. ${item.sell}`, "ok");
+    renderCart();
+  }
+
+  function changeCartQty(barcode, delta) {
+    const item = state.items.find(x => x.barcode === barcode);
+    const c = cart.find(x => x.barcode === barcode);
+    if (!c || !item) return;
+    const next = c.qty + delta;
+    if (next <= 0) cart = cart.filter(x => x.barcode !== barcode);
+    else if (next > item.stock) return setMsg(`Stock limit: ${item.stock}`, "bad");
+    else c.qty = next;
+    renderCart();
+  }
+
+  function renderCart() {
+    const body = document.getElementById("cartBody");
+    let total = 0;
+    if (!cart.length) {
+      body.innerHTML = `<tr><td colspan="5" style="color:var(--muted); text-align:center;">Barcode scan karein</td></tr>`;
+      document.getElementById("grandTotal").textContent = "Rs. 0";
+      return;
+    }
+    body.innerHTML = cart.map(c => {
+      const sub = c.qty * c.price;
+      total += sub;
+      return `
+        <tr>
+          <td><strong>${c.name}</strong><br><span style="color:var(--muted); font-size:0.68rem;">${c.barcode}</span></td>
+          <td>
+            <button class="btn btn-ghost" style="padding:2px 6px;" onclick="changeCartQty('${c.barcode}', -1)">-</button>
+            <strong style="margin:0 4px;">${c.qty}</strong>
+            <button class="btn btn-ghost" style="padding:2px 6px;" onclick="changeCartQty('${c.barcode}', 1)">+</button>
+          </td>
+          <td>${c.price}</td>
+          <td><strong>${sub}</strong></td>
+          <td><button class="btn btn-bad" style="padding:3px 7px;" onclick="changeCartQty('${c.barcode}', -999)">x</button></td>
+        </tr>
+      `;
+    }).join("");
+    document.getElementById("grandTotal").textContent = "Rs. " + total.toLocaleString();
+  }
+
+  function completeSale(shouldPrint) {
+    if (!cart.length) return setMsg("Pehle bill mein item add karein.", "bad");
+    let total = 0;
+    cart.forEach(c => {
+      total += c.qty * c.price;
+      const inv = state.items.find(x => x.barcode === c.barcode);
+      if (inv) inv.stock = Math.max(0, inv.stock - c.qty);
+    });
+
+    const now = new Date();
+    const bill = {
+      id: Date.now(),
+      date: now.toISOString().slice(0, 10),
+      time: now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+      total,
+      lines: [...cart]
+    };
+    state.bills.unshift(bill);
+
+    if (shouldPrint) {
+      document.getElementById("rDate").textContent = now.toLocaleString();
+      document.getElementById("rItems").innerHTML = bill.lines.map(l =>
+        `<div class="r-row"><span>${l.name} x${l.qty}</span><span>Rs. ${l.qty * l.price}</span></div>`
+      ).join("");
+      document.getElementById("rTotal").textContent = "Rs. " + bill.total.toLocaleString();
+      window.print();
+    }
+
+    cart = [];
+    saveDB();
+    renderCart();
+    setMsg(`Bill complete: Rs. ${total.toLocaleString()}`, "ok");
+    document.getElementById("scanInput").focus();
+  }
+
+  function saveInventoryItem() {
+    const barcode = document.getElementById("invBarcode").value.trim();
+    const name = document.getElementById("invName").value.trim();
+    const cost = parseFloat(document.getElementById("invCost").value) || 0;
+    const sell = parseFloat(document.getElementById("invSell").value) || 0;
+    const stock = parseInt(document.getElementById("invStock").value, 10) || 0;
+
+    if (!barcode || !name || sell <= 0) {
+      return setMsg("Barcode, Name aur Sell Price zaroori hai.", "bad");
+    }
+
+    const idx = state.items.findIndex(x => x.barcode === barcode);
+    const obj = { barcode, name, cost, sell, stock };
+    if (idx >= 0) state.items[idx] = obj;
+    else state.items.push(obj);
+
+    document.getElementById("invBarcode").value = "";
+    document.getElementById("invName").value = "";
+    document.getElementById("invCost").value = "";
+    document.getElementById("invSell").value = "";
+    document.getElementById("invStock").value = "10";
+
+    saveDB();
+    setMsg(`Saved: ${name} (${barcode})`, "ok");
+    document.getElementById("scanInput").focus();
+  }
+
+  function renderInventory() {
+    const q = (document.getElementById("searchInv").value || "").toLowerCase().trim();
+    const body = document.getElementById("invBody");
+    document.getElementById("itemCountBadge").textContent = `${state.items.length} Items`;
+
+    const filtered = state.items.filter(x =>
+      x.name.toLowerCase().includes(q) || x.barcode.toLowerCase().includes(q)
+    );
+
+    if (!filtered.length) {
+      body.innerHTML = `<tr><td colspan="3" style="color:var(--muted); text-align:center;">Koi item nahi</td></tr>`;
+      return;
+    }
+
+    body.innerHTML = filtered.map(x => `
+      <tr style="cursor:pointer;" onclick="fillInventoryForm('${x.barcode}')">
+        <td><strong>${x.name}</strong><br><span style="color:var(--muted); font-size:0.68rem;">${x.barcode}</span></td>
+        <td>Rs. ${x.sell}</td>
+        <td style="color:${x.stock <= 3 ? 'var(--bad)' : 'var(--text)'};"><strong>${x.stock}</strong></td>
+      </tr>
+    `).join("");
+  }
+
+  function renderBills() {
+    const box = document.getElementById("billsList");
+    const today = new Date().toISOString().slice(0, 10);
+    const todaySum = state.bills.filter(b => b.date === today).reduce((s, b) => s + b.total, 0);
+    document.getElementById("todayTotalBadge").textContent = `Today: Rs. ${todaySum.toLocaleString()}`;
+
+    if (!state.bills.length) {
+      box.innerHTML = "Abhi koi bill nahi bana.";
+      return;
+    }
+    box.innerHTML = state.bills.slice(0, 10).map(b => `
+      <div style="display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid var(--border);">
+        <span>Bill #${String(b.id).slice(-4)} • ${b.lines.length} items (${b.date} ${b.time})</span>
+        <strong style="color:var(--ok);">Rs. ${b.total.toLocaleString()}</strong>
+      </div>
+    `).join("");
+  }
+
+  // Export / Import JSON for Phone -> Laptop Transfer & Daily Backup
+  function exportBackup() {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `mart-pos-backup-${new Date().toISOString().slice(0,10)}.json`;
+    a.click();
+    setMsg("Backup file download ho gayi — isay laptop par Import kar sakte hain.", "ok");
+  }
+
+  function importBackup(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const imported = JSON.parse(e.target.result);
+        if (!Array.isArray(imported.items)) throw new Error("Invalid file");
+        state = { items: imported.items || [], bills: imported.bills || [] };
+        saveDB();
+        setMsg(`Import complete: ${state.items.length} items load ho gaye!`, "ok");
+      } catch (err) {
+        setMsg("Galat backup file hai.", "bad");
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  renderCart();
+  renderInventory();
+  renderBills();
+</script>
+</body>
+</html>
+                           
