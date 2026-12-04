@@ -3,28 +3,37 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mart POS — Camera Scan & Cloud Sync</title>
+  <title>Mart POS — VVIP Counter &amp; Cloud Sync</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #f8fafc;
-      --card: #ffffff;
-      --soft: #f1f5f9;
+      --bg: #ffffff;
+      --surface: #ffffff;
+      --soft: #f8fafc;
+      --soft-2: #f1f5f9;
       --border: #e2e8f0;
+      --border-strong: #cbd5e1;
       --text: #0f172a;
       --muted: #64748b;
-      --primary: #111827;
-      --accent: #16a34a;
-      --danger: #dc2626;
-      --info: #2563eb;
+      --primary: #0f172a;
+      --accent: #15803d;
+      --accent-soft: #f0fdf4;
+      --danger: #b91c1c;
+      --danger-soft: #fef2f2;
+      --info: #1d4ed8;
+      --info-soft: #eff6ff;
+      --gold: #a16207;
+      --gold-soft: #fefce8;
+      --shadow: 0 4px 18px rgba(15, 23, 42, 0.04);
     }
 
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
+      line-height: 1.45;
     }
 
     header {
@@ -32,101 +41,206 @@
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
-      padding: 12px 16px;
-      background: var(--card);
+      gap: 12px;
+      padding: 14px 18px;
+      background: var(--bg);
       border-bottom: 1px solid var(--border);
       position: sticky;
       top: 0;
-      z-index: 20;
+      z-index: 25;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
     }
 
-    .brand { font-weight: 800; font-size: 18px; }
-    .status { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .brand-wrap { display: flex; flex-direction: column; gap: 3px; }
+    .brand {
+      font-weight: 800;
+      font-size: 19px;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .vip-pill {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--gold-soft);
+      color: var(--gold);
+      border: 1px solid #fde047;
+    }
+
+    .status {
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: inline-block;
+    }
+
     .actions { display: flex; gap: 8px; flex-wrap: wrap; }
 
     button {
       border: 1px solid var(--border);
-      background: var(--card);
+      background: var(--bg);
       color: var(--text);
-      padding: 8px 12px;
-      border-radius: 9px;
+      padding: 9px 13px;
+      border-radius: 10px;
       cursor: pointer;
       font-weight: 600;
       font-size: 13px;
+      transition: all 0.15s ease;
     }
 
-    button.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
-    button.success { background: var(--accent); color: #fff; border-color: var(--accent); }
-    button.info { background: var(--info); color: #fff; border-color: var(--info); }
-    button.danger { background: #fef2f2; color: var(--danger); border-color: #fecaca; }
+    button:hover {
+      border-color: var(--border-strong);
+      background: var(--soft);
+    }
+
+    button.primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    button.primary:hover { opacity: 0.92; background: var(--primary); }
+
+    button.success {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    button.success:hover { opacity: 0.92; background: var(--accent); }
+
+    button.info {
+      background: var(--info-soft);
+      color: var(--info);
+      border-color: #bfdbfe;
+    }
+    button.info:hover { background: #dbeafe; }
+
+    button.danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: #fecaca;
+    }
+    button.danger:hover { background: #fee2e2; }
 
     main {
       display: grid;
       grid-template-columns: 1.25fr 1fr;
-      gap: 16px;
-      padding: 16px;
-      max-width: 1300px;
+      gap: 18px;
+      padding: 18px;
+      max-width: 1340px;
       margin: 0 auto;
     }
 
-    @media (max-width: 880px) {
-      main { grid-template-columns: 1fr; }
+    @media (max-width: 900px) {
+      main { grid-template-columns: 1fr; padding: 14px; gap: 14px; }
     }
 
     .card {
-      background: var(--card);
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: var(--shadow);
     }
 
-    .card h2, .card h3 { margin: 0 0 12px; }
-    .card h2 { font-size: 16px; }
-    .card h3 { font-size: 14px; }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .card h2, .card h3 { margin: 0; }
+    .card h2 { font-size: 16px; font-weight: 800; }
+    .card h3 { font-size: 14px; font-weight: 700; margin-bottom: 10px; }
+
+    .badge-count {
+      font-size: 12px;
+      color: var(--muted);
+      background: var(--soft);
+      border: 1px solid var(--border);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
 
     .row {
       display: flex;
       gap: 8px;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
       flex-wrap: wrap;
       align-items: center;
     }
 
     input {
       border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 9px 11px;
+      border-radius: 10px;
+      padding: 10px 12px;
       font-size: 14px;
       color: var(--text);
-      background: #fff;
+      background: var(--bg);
       flex: 1;
       min-width: 120px;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.06);
     }
 
     .items-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
       gap: 10px;
-      max-height: 60vh;
+      max-height: 62vh;
       overflow-y: auto;
+      padding-right: 2px;
     }
 
     .item-btn {
       text-align: left;
-      padding: 11px;
-      border-radius: 11px;
+      padding: 12px;
+      border-radius: 12px;
       background: var(--soft);
       border: 1px solid var(--border);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 6px;
+      gap: 8px;
+      min-height: 92px;
     }
 
-    .item-name { font-weight: 700; font-size: 14px; }
-    .item-barcode { font-size: 11px; color: var(--info); font-weight: 600; }
-    .item-price { font-weight: 800; font-size: 14px; }
+    .item-btn:hover {
+      background: var(--bg);
+      border-color: var(--primary);
+      transform: translateY(-1px);
+    }
+
+    .item-name { font-weight: 700; font-size: 14px; color: var(--text); }
+    .item-barcode { font-size: 11px; color: var(--info); font-weight: 600; margin-top: 2px; }
+    .item-price {
+      font-weight: 800;
+      font-size: 14px;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 3px 8px;
+      border-radius: 8px;
+      align-self: flex-start;
+    }
 
     table {
       width: 100%;
@@ -136,31 +250,40 @@
     }
 
     th, td {
-      padding: 8px 6px;
+      padding: 9px 7px;
       border-bottom: 1px solid var(--border);
       text-align: left;
     }
 
+    th {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--soft);
+    }
+
     .totals {
       background: var(--soft);
-      padding: 12px;
-      border-radius: 11px;
-      margin-bottom: 12px;
+      border: 1px solid var(--border);
+      padding: 14px;
+      border-radius: 12px;
+      margin-bottom: 14px;
       font-size: 14px;
     }
 
     .totals div {
       display: flex;
       justify-content: space-between;
-      margin-bottom: 6px;
+      margin-bottom: 7px;
     }
 
     .totals .grand {
       font-weight: 800;
-      font-size: 16px;
-      border-top: 1px solid var(--border);
-      padding-top: 8px;
+      font-size: 17px;
+      border-top: 1px solid var(--border-strong);
+      padding-top: 10px;
       margin-bottom: 0;
+      color: var(--text);
     }
 
     .hidden { display: none !important; }
@@ -168,7 +291,7 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.55);
+      background: rgba(15, 23, 42, 0.45);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -177,20 +300,29 @@
     }
 
     .modal {
-      background: var(--card);
-      border-radius: 14px;
-      padding: 18px;
+      background: var(--bg);
+      border-radius: 16px;
+      padding: 20px;
       width: 100%;
       max-width: 460px;
       border: 1px solid var(--border);
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.16);
     }
 
     video {
       width: 100%;
-      max-height: 280px;
-      border-radius: 10px;
-      background: #000;
+      max-height: 290px;
+      border-radius: 12px;
+      background: #0f172a;
       object-fit: cover;
+    }
+
+    .bill-item-row {
+      padding: 6px 0;
+      border-bottom: 1px dashed var(--border);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
     }
 
     @media print {
@@ -210,30 +342,42 @@
 </head>
 <body>
   <header>
-    <div>
-      <div class="brand" id="shopTitle">Mart POS</div>
-      <div class="status" id="syncStatus">Connecting to Supabase...</div>
+    <div class="brand-wrap">
+      <div class="brand">
+        <span id="shopTitle">Mart POS</span>
+        <span class="vip-pill">VVIP Cloud POS</span>
+      </div>
+      <div class="status">
+        <span class="dot" id="statusDot"></span>
+        <span id="syncStatus">Connecting to Supabase...</span>
+      </div>
     </div>
     <div class="actions">
       <button class="info" onclick="openCameraScanner()">Camera Scan</button>
-      <button onclick="syncNow()">Sync</button>
+      <button onclick="syncNow()">Sync Now</button>
       <button class="primary" onclick="openAdminGate()">Admin Panel</button>
     </div>
   </header>
 
   <main>
     <section class="card">
-      <h2>Counter / Barcode Scan</h2>
+      <div class="card-head">
+        <h2>Counter / Barcode &amp; Search</h2>
+        <span class="badge-count" id="itemCountBadge">0 Items</span>
+      </div>
       <div class="row">
         <input id="scanInput" type="text" placeholder="Scan barcode or search item name..." autofocus />
-        <button class="primary" onclick="handleScanOrSearch()">Add</button>
+        <button class="primary" onclick="handleScanOrSearch()">Add / Find</button>
         <button class="info" onclick="openCameraScanner()">Cam</button>
       </div>
       <div class="items-grid" id="itemsGrid"></div>
     </section>
 
     <section class="card">
-      <h2>Current Bill</h2>
+      <div class="card-head">
+        <h2>Current Bill</h2>
+        <span class="badge-count" id="cartCountBadge">0 Qty</span>
+      </div>
       <table>
         <thead>
           <tr>
@@ -252,22 +396,43 @@
         <div class="grand"><span>Grand Total</span><span id="grandTotalText">Rs. 0</span></div>
       </div>
 
-      <div class="row">
+      <div class="row" style="margin-bottom:0;">
         <button class="danger" onclick="clearCart()">Clear</button>
         <button class="success" style="flex:2" onclick="checkoutAndPrint()">Save Bill &amp; Print (80mm)</button>
       </div>
     </section>
   </main>
 
-  <!-- Admin Panel -->
-  <section class="card hidden" id="adminPanel" style="max-width:1300px; margin:0 auto 20px;">
-    <div class="row" style="justify-content:space-between;">
-      <h2 style="margin:0;">Admin Settings &amp; Inventory</h2>
+  <!-- Quick Add Modal (Counter Mode - No PIN Needed) -->
+  <div class="modal-backdrop hidden" id="quickAddModal">
+    <div class="modal">
+      <h3>Quick Add New Item</h3>
+      <p style="font-size:12px; color:var(--muted); margin-top:0;">Ye barcode/item list mein nahi mila. Yahan naam aur price likh kar foran add karein:</p>
+      <div class="row">
+        <input id="quickBarcode" type="text" placeholder="Barcode" />
+      </div>
+      <div class="row">
+        <input id="quickName" type="text" placeholder="Item Name" />
+      </div>
+      <div class="row">
+        <input id="quickPrice" type="number" step="0.01" placeholder="Price (Rs.)" />
+      </div>
+      <div class="row" style="margin-bottom:0;">
+        <button class="success" onclick="saveQuickItemAndAdd()">Save &amp; Add to Bill</button>
+        <button onclick="closeQuickAddModal()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Panel (Protected by PIN) -->
+  <section class="card hidden" id="adminPanel" style="max-width:1340px; margin:0 auto 22px;">
+    <div class="card-head">
+      <h2>Admin Settings, Inventory &amp; Bills</h2>
       <div class="row" style="margin:0;">
         <button onclick="exportJsonData()">Export JSON</button>
         <button class="info" onclick="triggerImportFile()">Import JSON / CSV</button>
         <input id="importFileInput" type="file" accept=".json,.csv,application/json,text/csv" class="hidden" onchange="handleImportFile(event)" />
-        <button onclick="lockAdmin()">Lock Admin</button>
+        <button class="danger" onclick="lockAdmin()">Lock Admin</button>
       </div>
     </div>
 
@@ -278,17 +443,9 @@
       <button class="primary" onclick="saveSettings()">Save Settings</button>
     </div>
 
-    <hr style="border:none; border-top:1px solid var(--border); margin:14px 0;" />
+    <hr style="border:none; border-top:1px solid var(--border); margin:16px 0;" />
 
-    <h3>Add / Update Item</h3>
-    <div class="row">
-      <input id="newItemBarcode" type="text" placeholder="Barcode (e.g. 8961001234567)" />
-      <button onclick="scanForNewItem()">Scan Barcode</button>
-      <input id="newItemName" type="text" placeholder="Item Name" />
-      <input id="newItemPrice" type="number" step="0.01" placeholder="Price (Rs.)" />
-      <button class="success" onclick="addOrUpdateItem()">Save Item</button>
-    </div>
-
+    <h3>Inventory Items (<span id="adminItemCount">0</span>)</h3>
     <table>
       <thead>
         <tr>
@@ -308,9 +465,9 @@
   <!-- PIN Modal -->
   <div class="modal-backdrop hidden" id="pinModal">
     <div class="modal">
-      <h3>Enter Admin PIN</h3>
-      <p style="font-size:13px; color:var(--muted);">Admin settings kholne ke liye PIN darj karein.</p>
-      <div class="row">
+      <h3>Admin Panel Lock</h3>
+      <p style="font-size:13px; color:var(--muted); margin-top:0;">Admin settings kholne ke liye PIN darj karein.</p>
+      <div class="row" style="margin-bottom:6px;">
         <input id="pinInput" type="password" placeholder="Enter PIN" />
         <button class="primary" onclick="verifyPin()">Unlock</button>
         <button onclick="closePinModal()">Cancel</button>
@@ -323,9 +480,9 @@
   <div class="modal-backdrop hidden" id="cameraModal">
     <div class="modal">
       <h3>Camera Barcode Scanner</h3>
-      <p style="font-size:12px; color:var(--muted);" id="cameraHint">Barcode ko camera ke saamne rakhein...</p>
+      <p style="font-size:12px; color:var(--muted); margin-top:0;" id="cameraHint">Barcode ko camera ke saamne rakhein...</p>
       <video id="scannerVideo" autoplay playsinline muted></video>
-      <div class="row" style="margin-top:12px;">
+      <div class="row" style="margin-top:12px; margin-bottom:0;">
         <button onclick="closeCameraScanner()">Close Camera</button>
       </div>
     </div>
@@ -356,14 +513,14 @@
     let adminUnlocked = false;
     let cameraStream = null;
     let scanFrameId = null;
-    let scanTargetMode = "cart"; // "cart" or "adminItem"
 
-    function setStatus(msg) {
+    function setStatus(msg, ok = true) {
       document.getElementById("syncStatus").textContent = msg;
+      document.getElementById("statusDot").style.background = ok ? "#15803d" : "#b91c1c";
     }
 
     async function loadFromCloud() {
-      setStatus("Syncing with Supabase...");
+      setStatus("Syncing with Supabase...", true);
       try {
         const { data, error } = await sb
           .from("pos_store")
@@ -380,16 +537,16 @@
             bills: Array.isArray(data.payload.bills) ? data.payload.bills : []
           };
         }
-        setStatus("Connected to Supabase (Auto-Sync On)");
+        setStatus("Connected to Supabase (Auto-Sync Ready)", true);
       } catch (err) {
         console.error(err);
-        setStatus("Offline / Check Supabase table");
+        setStatus("Offline / Check Supabase connection", false);
       }
       renderAll();
     }
 
     async function saveToCloud() {
-      setStatus("Saving to Supabase...");
+      setStatus("Saving to Supabase...", true);
       try {
         const { error } = await sb
           .from("pos_store")
@@ -400,10 +557,10 @@
           });
 
         if (error) throw error;
-        setStatus("Auto-Synced (" + new Date().toLocaleTimeString() + ")");
+        setStatus("Auto-Synced (" + new Date().toLocaleTimeString() + ")", true);
       } catch (err) {
         console.error(err);
-        setStatus("Sync failed");
+        setStatus("Sync failed — check connection", false);
       }
     }
 
@@ -426,9 +583,53 @@
       renderCart();
     }
 
+    function openQuickAddModal(codeOrName = "") {
+      const clean = codeOrName.trim();
+      const isDigits = /^[0-9]+$/.test(clean);
+      document.getElementById("quickBarcode").value = isDigits ? clean : "";
+      document.getElementById("quickName").value = !isDigits ? clean : "";
+      document.getElementById("quickPrice").value = "";
+      document.getElementById("quickAddModal").classList.remove("hidden");
+      document.getElementById("quickName").focus();
+    }
+
+    function closeQuickAddModal() {
+      document.getElementById("quickAddModal").classList.add("hidden");
+      document.getElementById("scanInput").focus();
+    }
+
+    async function saveQuickItemAndAdd() {
+      const barcode = document.getElementById("quickBarcode").value.trim();
+      const name = document.getElementById("quickName").value.trim();
+      const price = Number(document.getElementById("quickPrice").value);
+
+      if (!name || isNaN(price) || price <= 0) {
+        alert("Item ka naam aur sahi price likhein.");
+        return;
+      }
+
+      const newItem = { barcode, name, price };
+      const idx = storeData.items.findIndex(
+        it => (barcode && String(it.barcode) === barcode) ||
+              String(it.name).toLowerCase() === name.toLowerCase()
+      );
+      if (idx >= 0) {
+        storeData.items[idx] = newItem;
+      } else {
+        storeData.items.push(newItem);
+      }
+
+      addToCart(newItem);
+      closeQuickAddModal();
+      document.getElementById("scanInput").value = "";
+      await saveToCloud();
+      renderAll();
+    }
+
     function handleScanOrSearch() {
       const input = document.getElementById("scanInput");
-      const q = input.value.trim().toLowerCase();
+      const raw = input.value.trim();
+      const q = raw.toLowerCase();
       if (!q) return;
 
       const found = storeData.items.find(
@@ -441,7 +642,7 @@
         input.value = "";
         input.focus();
       } else {
-        alert("Item nahi mila: " + input.value);
+        openQuickAddModal(raw);
       }
     }
 
@@ -452,9 +653,7 @@
       }
     });
 
-    // Camera Barcode Scanner
-    async function openCameraScanner(mode = "cart") {
-      scanTargetMode = mode;
+    async function openCameraScanner() {
       const modal = document.getElementById("cameraModal");
       const video = document.getElementById("scannerVideo");
       const hint = document.getElementById("cameraHint");
@@ -496,32 +695,21 @@
           };
           scanFrameId = requestAnimationFrame(detectLoop);
         } else {
-          hint.textContent = "Camera khula hai. Agar auto-detect na ho to neeche barcode likh kar Add dabayein.";
+          hint.textContent = "Camera khula hai. Agar auto-detect na ho to neeche barcode likh kar Add / Find dabayein.";
         }
       } catch (err) {
         hint.textContent = "Camera permission allow karein ya HTTPS link kholein.";
       }
     }
 
-    function scanForNewItem() {
-      openCameraScanner("adminItem");
-    }
-
     function onBarcodeDetected(code) {
-      if (scanTargetMode === "adminItem") {
-        document.getElementById("newItemBarcode").value = code;
-        document.getElementById("newItemName").focus();
-        return;
-      }
-
       const found = storeData.items.find(
         it => it.barcode && String(it.barcode).trim().toLowerCase() === code.toLowerCase()
       );
       if (found) {
         addToCart(found);
       } else {
-        document.getElementById("scanInput").value = code;
-        alert("Barcode mila (" + code + "), lekin inventory mein save nahi hai. Admin Panel mein add karein.");
+        openQuickAddModal(code);
       }
     }
 
@@ -563,7 +751,9 @@
       const tbody = document.getElementById("cartBody");
       tbody.innerHTML = "";
 
+      let totalQty = 0;
       cart.forEach((row, idx) => {
+        totalQty += Number(row.qty);
         const tr = document.createElement("tr");
         tr.innerHTML = `
           <td>${escapeHtml(row.name)}</td>
@@ -578,6 +768,7 @@
         tbody.appendChild(tr);
       });
 
+      document.getElementById("cartCountBadge").textContent = totalQty + " Qty";
       const { subtotal, tax, grandTotal } = calculateTotals();
       document.getElementById("subtotalText").textContent = "Rs. " + subtotal.toFixed(0);
       document.getElementById("taxText").textContent = "Rs. " + tax.toFixed(0);
@@ -603,7 +794,7 @@
       };
 
       storeData.bills.unshift(bill);
-      storeData.bills = storeData.bills.slice(0, 150);
+      storeData.bills = storeData.bills.slice(0, 200);
       await saveToCloud();
 
       document.getElementById("receiptArea").innerHTML = `
@@ -659,34 +850,6 @@
       storeData.shopName = document.getElementById("cfgShopName").value.trim() || "Mart POS";
       storeData.taxRate = Number(document.getElementById("cfgTaxRate").value || 0);
       storeData.taxThreshold = Number(document.getElementById("cfgTaxThreshold").value || 0);
-      await saveToCloud();
-      renderAll();
-    }
-
-    async function addOrUpdateItem() {
-      const barcode = document.getElementById("newItemBarcode").value.trim();
-      const name = document.getElementById("newItemName").value.trim();
-      const price = Number(document.getElementById("newItemPrice").value);
-      if (!name || isNaN(price) || price <= 0) {
-        alert("Item ka naam aur sahi price likhein.");
-        return;
-      }
-
-      const idx = storeData.items.findIndex(
-        it => (barcode && String(it.barcode) === barcode) ||
-              String(it.name).toLowerCase() === name.toLowerCase()
-      );
-
-      if (idx >= 0) {
-        storeData.items[idx] = { barcode, name, price };
-      } else {
-        storeData.items.push({ barcode, name, price });
-      }
-
-      document.getElementById("newItemBarcode").value = "";
-      document.getElementById("newItemName").value = "";
-      document.getElementById("newItemPrice").value = "";
-
       await saveToCloud();
       renderAll();
     }
@@ -762,6 +925,8 @@
     function renderItemsGrid() {
       const grid = document.getElementById("itemsGrid");
       grid.innerHTML = "";
+      document.getElementById("itemCountBadge").textContent = storeData.items.length + " Items";
+
       storeData.items.forEach(item => {
         const btn = document.createElement("button");
         btn.className = "item-btn";
@@ -781,6 +946,7 @@
       document.getElementById("cfgShopName").value = storeData.shopName;
       document.getElementById("cfgTaxRate").value = storeData.taxRate;
       document.getElementById("cfgTaxThreshold").value = storeData.taxThreshold;
+      document.getElementById("adminItemCount").textContent = storeData.items.length;
 
       const tbody = document.getElementById("adminItemsBody");
       tbody.innerHTML = "";
@@ -797,8 +963,8 @@
 
       document.getElementById("billCount").textContent = storeData.bills.length;
       document.getElementById("recentBillsBox").innerHTML = storeData.bills
-        .slice(0, 10)
-        .map(b => `<div>${escapeHtml(b.id)} — ${escapeHtml(b.date)} — <strong>Rs. ${Number(b.grandTotal).toFixed(0)}</strong></div>`)
+        .slice(0, 12)
+        .map(b => `<div class="bill-item-row"><span>${escapeHtml(b.id)} — ${escapeHtml(b.date)}</span><strong>Rs. ${Number(b.grandTotal).toFixed(0)}</strong></div>`)
         .join("") || "Abhi koi bill save nahi hua.";
     }
 
