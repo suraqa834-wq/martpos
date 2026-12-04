@@ -10,7 +10,6 @@
     :root {
       --gold-dark: #876010;
       --gold-mid: #b88924;
-      --gold-light: #f6ecd2;
       --bg-cream: #f8f6f0;
     }
     body {
@@ -49,19 +48,14 @@
       border: 1px solid #e4dcc6;
     }
 
-    /* 80mm Thermal Print Styling */
     #receiptPrintArea { display: none; }
     @media print {
       @page {
         size: 80mm auto;
         margin: 2mm;
       }
-      body * {
-        visibility: hidden !important;
-      }
-      #receiptPrintArea, #receiptPrintArea * {
-        visibility: visible !important;
-      }
+      body * { visibility: hidden !important; }
+      #receiptPrintArea, #receiptPrintArea * { visibility: visible !important; }
       #receiptPrintArea {
         display: block !important;
         position: fixed;
@@ -84,7 +78,6 @@
 </head>
 <body class="min-h-screen pb-10">
 
-  <!-- Top Header -->
   <header class="sticky top-0 z-30 bg-[#fdfbf6]/95 backdrop-blur border-b border-[#e8dfc8]">
     <div class="max-w-5xl mx-auto px-3.5 py-3 flex flex-wrap items-center justify-between gap-2.5">
       <div id="secretBrandTrigger" class="flex items-center gap-2.5 cursor-pointer select-none">
@@ -103,7 +96,7 @@
       <div class="flex flex-wrap items-center gap-2">
         <div id="supabaseBadge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-red-50 text-red-700 border border-red-200">
           <span id="supabaseDot" class="w-2 h-2 rounded-full bg-red-500"></span>
-          <span id="supabaseLabel">Connecting...</span>
+          <span id="supabaseLabel">Supabase Disconnected</span>
         </div>
         <button id="openQuickReportsBtn" type="button" class="btn-soft px-3 py-1.5 rounded-xl text-xs font-bold">
           Reports & History
@@ -115,7 +108,6 @@
     </div>
   </header>
 
-  <!-- Main Workspace Switcher (2 Parts: Billing & Staff) -->
   <main class="max-w-5xl mx-auto px-3.5 pt-4 space-y-4">
     <div class="grid grid-cols-2 gap-2.5 bg-[#efe9d8] p-1.5 rounded-2xl border border-[#e2d6b8]">
       <button id="tabBillingBtn" type="button" class="tab-pill-active py-2.5 px-4 rounded-xl text-sm font-extrabold tracking-wide flex items-center justify-center gap-2">
@@ -126,9 +118,8 @@
       </button>
     </div>
 
-    <!-- ==================== PART A: BILLING VIEW ==================== -->
+    <!-- ==================== BILLING VIEW ==================== -->
     <section id="billingWorkspace" class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-      <!-- Left: Enter Barcode + Cam Scanner + Items Catalog -->
       <div class="lg:col-span-7 space-y-4">
         <div class="card-vip p-4 space-y-3">
           <div class="flex items-center justify-between">
@@ -138,7 +129,6 @@
             <span id="catalogCountBadge" class="text-[11px] font-bold text-zinc-500">0 items</span>
           </div>
 
-          <!-- Barcode Input + Cam Scanner Side by Side -->
           <div class="flex items-stretch gap-2">
             <div class="relative flex-1">
               <input
@@ -162,7 +152,6 @@
           </p>
         </div>
 
-        <!-- Catalog List -->
         <div class="card-vip p-4 space-y-3">
           <div class="flex items-center justify-between">
             <h2 class="text-xs font-extrabold uppercase tracking-wider text-[#876010]">Items Catalog</h2>
@@ -174,7 +163,6 @@
         </div>
       </div>
 
-      <!-- Right: Current Sale Bill + Save & Print -->
       <div class="lg:col-span-5">
         <div class="card-vip p-4 space-y-3.5 sticky top-20">
           <div class="flex items-center justify-between border-b border-[#efe8d6] pb-2.5">
@@ -189,7 +177,6 @@
 
           <div id="cartItemsContainer" class="space-y-2 max-h-64 overflow-y-auto pr-0.5"></div>
 
-          <!-- Totals -->
           <div class="rounded-xl bg-[#faf7ef] border border-[#eae0c7] p-3 space-y-1.5 text-xs">
             <div class="flex justify-between text-zinc-600 font-semibold">
               <span>Subtotal</span>
@@ -205,7 +192,6 @@
             </div>
           </div>
 
-          <!-- Optional Cash & Change -->
           <div class="grid grid-cols-2 gap-2.5">
             <div>
               <label for="cashReceivedInput" class="block text-[11px] font-bold text-zinc-600 mb-1">Cash Received (Optional)</label>
@@ -217,7 +203,6 @@
             </div>
           </div>
 
-          <!-- Save & Print Buttons -->
           <div class="grid grid-cols-2 gap-2.5 pt-1">
             <button id="saveBillOnlyBtn" type="button" class="btn-soft py-3 rounded-xl text-xs sm:text-sm font-extrabold">
               💾 Save Bill
@@ -230,7 +215,7 @@
       </div>
     </section>
 
-    <!-- ==================== PART B: STAFF VIEW (Add / Edit with Cam Scanner) ==================== -->
+    <!-- ==================== STAFF VIEW ==================== -->
     <section id="staffWorkspace" class="hidden space-y-4">
       <div class="card-vip p-4 sm:p-5 space-y-4 max-w-2xl mx-auto">
         <div class="flex items-center justify-between border-b border-[#efe8d6] pb-3">
@@ -243,7 +228,6 @@
           </span>
         </div>
 
-        <!-- Step 1: Enter / Scan Barcode + Cam Scanner -->
         <div class="space-y-1.5">
           <label for="staffBarcodeInput" class="block text-xs font-extrabold uppercase tracking-wider text-[#876010]">
             1. Barcode (Scan with Camera, Hardware Scanner, or Type)
@@ -265,7 +249,6 @@
           </p>
         </div>
 
-        <!-- Step 2: Name & Price -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label for="staffItemNameInput" class="block text-xs font-bold text-zinc-700 mb-1">2. Item Name *</label>
@@ -287,7 +270,6 @@
         </div>
       </div>
 
-      <!-- Recent / Searchable Staff Items List -->
       <div class="card-vip p-4 max-w-2xl mx-auto space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#876010]">Saved Items List (Tap Edit to Update)</h3>
@@ -299,8 +281,6 @@
   </main>
 
   <!-- ==================== MODALS ==================== -->
-
-  <!-- Camera Scanner Modal (Used by both Billing & Staff) -->
   <div id="cameraModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-4 space-y-3 border border-[#e3d3aa] shadow-xl">
       <div class="flex items-center justify-between">
@@ -310,9 +290,7 @@
         </div>
         <button id="closeCameraModalBtn" type="button" class="px-2.5 py-1 rounded-lg bg-zinc-100 text-xs font-bold">Close</button>
       </div>
-
       <div id="qrReaderBox" class="w-full rounded-xl overflow-hidden bg-zinc-900 min-h-[210px]"></div>
-
       <div class="flex gap-2 pt-1">
         <input id="manualCameraCodeInput" type="text" placeholder="Ya yahan barcode likhein..." class="flex-1 rounded-xl border border-[#dccda6] px-3 py-2 text-xs font-bold" />
         <button id="applyManualCodeBtn" type="button" class="btn-gold px-3.5 py-2 rounded-xl text-xs font-bold">Apply</button>
@@ -320,7 +298,6 @@
     </div>
   </div>
 
-  <!-- Quick Reports Modal -->
   <div id="quickReportsModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 p-3.5">
     <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[88vh] overflow-y-auto p-4 sm:p-5 space-y-4 border border-[#e3d3aa]">
       <div class="flex items-center justify-between border-b border-[#efe8d6] pb-3">
@@ -334,7 +311,6 @@
     </div>
   </div>
 
-  <!-- Admin Panel Modal -->
   <div id="adminModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 p-3.5">
     <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-4 sm:p-5 space-y-4 border border-[#e3d3aa]">
       <div class="flex items-center justify-between border-b border-[#efe8d6] pb-3">
@@ -359,20 +335,15 @@
     </div>
   </div>
 
-  <!-- Toast Banner -->
   <div id="toastBanner" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl bg-zinc-900 text-white text-xs font-bold shadow-lg"></div>
-
-  <!-- Hidden 80mm Print Area -->
   <div id="receiptPrintArea"></div>
 
   <script>
     (() => {
-      // ==================== CONFIG ====================
       const SUPABASE_URL = "https://kgjvzsmkzxkffvswxbfj.supabase.co";
-      const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtnanZ6c21renhrZmZ2c3d4YmZqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDE4NzM5NzEsImV4cCI6MjA1NzQ0OTk3MX0.PlaceholderReplaceWithYourKeyIfNeeded";
+      const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtnanZ6c21renhrZmZ2c3d4YmZqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDE4NzM5NzEsImV4cCI6MjA1NzQ0OTk3MX0.SB_ANON_KEY_HERE";
       const STORE_ID = "main_shop";
       const LOCAL_STORAGE_KEY = "vvip_mart_pos_state_v2";
-
       const OWNER_PIN = "123456789";
       const MASTER_PIN = "03231224080";
           function createDefaultState() {
@@ -382,7 +353,6 @@
           staffTabLabel: "Staff",
           taxRate: 5,
           taxThreshold: 1000,
-          downloadCount: 0,
           updatedAt: 0,
           items: [
             { id: "ITM-101", barcode: "896100101", name: "Super Kernel Basmati Rice 1kg", price: 380 },
@@ -397,8 +367,8 @@
 
       let state = loadLocalState();
       let cart = [];
-      let activeWorkspace = "billing"; // "billing" | "staff"
-      let cameraTargetMode = "billing"; // "billing" | "staff"
+      let activeWorkspace = "billing";
+      let cameraTargetMode = "billing";
       let staffEditingItemId = null;
       let activeAdminRole = null;
       let html5QrCode = null;
@@ -423,9 +393,7 @@
       }
 
       function saveLocalState() {
-        try {
-          localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(state));
-        } catch (e) {}
+        try { localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
       }
 
       function setSupabaseIndicator(ok, text) {
@@ -443,16 +411,13 @@
       }
 
       async function pullFromSupabase() {
-        if (!SUPABASE_URL || !SUPABASE_KEY || SUPABASE_KEY.includes("Placeholder")) {
-          setSupabaseIndicator(false, "Local Mode (Check Key)");
+        if (!SUPABASE_URL || !SUPABASE_KEY) {
+          setSupabaseIndicator(false, "Supabase Disconnected");
           return;
         }
         try {
           const res = await fetch(`${SUPABASE_URL}/rest/v1/pos_store?id=eq.${encodeURIComponent(STORE_ID)}&select=data`, {
-            headers: {
-              apikey: SUPABASE_KEY,
-              Authorization: `Bearer ${SUPABASE_KEY}`
-            }
+            headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
           });
           if (!res.ok) throw new Error("Fetch failed");
           const rows = await res.json();
@@ -478,8 +443,8 @@
       async function syncToSupabase() {
         state.updatedAt = Date.now();
         saveLocalState();
-        if (!SUPABASE_URL || !SUPABASE_KEY || SUPABASE_KEY.includes("Placeholder")) {
-          setSupabaseIndicator(false, "Saved Locally");
+        if (!SUPABASE_URL || !SUPABASE_KEY) {
+          setSupabaseIndicator(false, "Supabase Disconnected");
           return;
         }
         try {
@@ -565,7 +530,6 @@
         document.getElementById("billTaxLabel").textContent = `Tax (${state.taxRate ?? 5}% above ${formatPKR(state.taxThreshold ?? 1000)})`;
       }
 
-      // ==================== BILLING LOGIC ====================
       function getFilteredItems() {
         const q = (document.getElementById("billingBarcodeInput").value || "").trim().toLowerCase();
         if (!q) return state.items;
@@ -578,8 +542,7 @@
       function renderCatalog() {
         const grid = document.getElementById("catalogGrid");
         const qVal = document.getElementById("billingBarcodeInput").value.trim();
-        const clearBtn = document.getElementById("clearBillingSearchBtn");
-        clearBtn.classList.toggle("hidden", !qVal);
+        document.getElementById("clearBillingSearchBtn").classList.toggle("hidden", !qVal);
 
         const list = getFilteredItems();
         document.getElementById("catalogCountBadge").textContent = `${list.length} of ${state.items.length} items`;
@@ -589,7 +552,7 @@
           return;
         }
 
-        grid.innerHTML = list.slice(0, 120).map(item => `
+        grid.innerHTML = list.slice(0, 150).map(item => `
           <button type="button" data-add-item="${escapeHtml(item.id)}" class="text-left p-3 rounded-xl border border-[#ebe3ce] hover:border-[#b88924] bg-[#fffdf8] hover:bg-[#fdf7e7] transition flex items-center justify-between gap-2">
             <div class="min-w-0">
               <div class="font-bold text-xs sm:text-sm text-zinc-900 truncate">${escapeHtml(item.name)}</div>
@@ -600,9 +563,7 @@
         `).join("");
 
         grid.querySelectorAll("[data-add-item]").forEach(btn => {
-          btn.addEventListener("click", () => {
-            addItemToCart(btn.getAttribute("data-add-item"));
-          });
+          btn.addEventListener("click", () => addItemToCart(btn.getAttribute("data-add-item")));
         });
       }
 
@@ -610,11 +571,8 @@
         const item = state.items.find(x => x.id === itemId);
         if (!item) return;
         const existing = cart.find(c => c.id === itemId);
-        if (existing) {
-          existing.qty += 1;
-        } else {
-          cart.push({ id: item.id, barcode: item.barcode || "", name: item.name, price: Number(item.price || 0), qty: 1 });
-        }
+        if (existing) existing.qty += 1;
+        else cart.push({ id: item.id, barcode: item.barcode || "", name: item.name, price: Number(item.price || 0), qty: 1 });
         renderCart();
       }
 
@@ -627,8 +585,7 @@
         const cashRaw = document.getElementById("cashReceivedInput").value.trim();
         const cashReceived = cashRaw === "" ? null : Number(cashRaw);
         const changeDue = cashReceived !== null && !Number.isNaN(cashReceived) && cashReceived > grandTotal
-          ? cashReceived - grandTotal
-          : 0;
+          ? cashReceived - grandTotal : 0;
         return { subtotal, tax, grandTotal, cashReceived, changeDue };
       }
 
@@ -654,18 +611,15 @@
 
           box.querySelectorAll("[data-qty-dec]").forEach(b => b.addEventListener("click", () => {
             const i = Number(b.getAttribute("data-qty-dec"));
-            if (cart[i].qty > 1) cart[i].qty -= 1;
-            else cart.splice(i, 1);
+            if (cart[i].qty > 1) cart[i].qty -= 1; else cart.splice(i, 1);
             renderCart();
           }));
           box.querySelectorAll("[data-qty-inc]").forEach(b => b.addEventListener("click", () => {
-            const i = Number(b.getAttribute("data-qty-inc"));
-            cart[i].qty += 1;
+            cart[Number(b.getAttribute("data-qty-inc"))].qty += 1;
             renderCart();
           }));
           box.querySelectorAll("[data-qty-del]").forEach(b => b.addEventListener("click", () => {
-            const i = Number(b.getAttribute("data-qty-del"));
-            cart.splice(i, 1);
+            cart.splice(Number(b.getAttribute("data-qty-del")), 1);
             renderCart();
           }));
         }
@@ -740,14 +694,10 @@
         if (shouldPrint) printReceipt80mm(bill);
       }
 
-      // ==================== STAFF TAB LOGIC ====================
       function fillStaffFormForBarcode(rawCode) {
         const clean = (rawCode || "").trim();
         document.getElementById("staffBarcodeInput").value = clean;
-        if (!clean) {
-          resetStaffForm(false);
-          return;
-        }
+        if (!clean) { resetStaffForm(false); return; }
         const existing = state.items.find(i => (i.barcode || "").trim().toLowerCase() === clean.toLowerCase());
         if (existing) {
           staffEditingItemId = existing.id;
@@ -784,15 +734,13 @@
           return;
         }
 
-        container.innerHTML = filtered.slice(0, 100).map(it => `
+        container.innerHTML = filtered.slice(0, 120).map(it => `
           <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-[#efe8d8] bg-[#fffdf9] text-xs">
             <div class="min-w-0">
               <div class="font-bold text-zinc-900 truncate">${escapeHtml(it.name)}</div>
               <div class="text-[11px] text-zinc-500">Barcode: <b>${escapeHtml(it.barcode || "None")}</b> • ${formatPKR(it.price)}</div>
             </div>
-            <button type="button" data-staff-edit="${escapeHtml(it.id)}" class="btn-soft px-3 py-1.5 rounded-lg font-bold shrink-0">
-              Edit
-            </button>
+            <button type="button" data-staff-edit="${escapeHtml(it.id)}" class="btn-soft px-3 py-1.5 rounded-lg font-bold shrink-0">Edit</button>
           </div>
         `).join("");
 
@@ -810,13 +758,12 @@
         });
       }
 
-      // ==================== CAMERA SCANNER (BILLING & STAFF) ====================
       async function openCameraScanner(mode) {
         cameraTargetMode = mode;
         const modal = document.getElementById("cameraModal");
         const statusEl = document.getElementById("cameraStatusText");
         document.getElementById("cameraModalTitle").textContent =
-          mode === "staff" ? "Staff Cam Scanner (Add / Edit Item)" : "Billing Cam Scanner (Add to Bill)";
+          mode === "staff" ? "Staff Cam Scanner  (Add / Edit Item)" : "Billing Cam Scanner (Add to Bill)";
         modal.classList.remove("hidden");
         modal.classList.add("flex");
         statusEl.textContent = "Camera open ho raha hai...";
@@ -832,10 +779,7 @@
           await html5QrCode.start(
             { facingMode: "environment" },
             { fps: 10, qrbox: { width: 230, height: 140 } },
-            (decodedText) => {
-              handleCameraResult(decodedText);
-              closeCameraScanner();
-            },
+            (decodedText) => { handleCameraResult(decodedText); closeCameraScanner(); },
             () => {}
           );
           statusEl.textContent = "Barcode ko camera ke saamne rakhein...";
@@ -864,7 +808,6 @@
           showToast(`Barcode scanned: ${clean}`);
           return;
         }
-        // Billing mode
         const exact = state.items.find(i => (i.barcode || "").trim().toLowerCase() === clean.toLowerCase());
         if (exact) {
           addItemToCart(exact.id);
@@ -876,7 +819,6 @@
         }
       }
 
-      // ==================== REPORTS & ADMIN ====================
       function getBillLocalDateKey(b) {
         if (b.dateKey && /^\d{4}-\d{2}-\d{2}$/.test(b.dateKey)) return b.dateKey;
         if (b.createdAt) return getLocalDateKey(new Date(b.createdAt));
@@ -890,10 +832,7 @@
         const prevMonthDate = new Date(now.getFullYear(), now.getMonth() - 1, 1);
         const lastMonthPrefix = `${prevMonthDate.getFullYear()}-${String(prevMonthDate.getMonth() + 1).padStart(2, "0")}`;
 
-        let todayTotal = 0, todayCount = 0;
-        let thisMonthTotal = 0, thisMonthCount = 0;
-        let lastMonthTotal = 0, lastMonthCount = 0;
-
+        let todayTotal = 0, todayCount = 0, thisMonthTotal = 0, thisMonthCount = 0, lastMonthTotal = 0, lastMonthCount = 0;
         state.bills.forEach(b => {
           const amt = Number(b.grandTotal || 0);
           const dk = getBillLocalDateKey(b);
@@ -902,12 +841,8 @@
           if (dk.startsWith(lastMonthPrefix)) { lastMonthTotal += amt; lastMonthCount += 1; }
         });
 
-        const filteredBills = selectedDateStr
-          ? state.bills.filter(b => getBillLocalDateKey(b) === selectedDateStr)
-          : state.bills;
-        const filteredTotal = filteredBills.reduce((s, b) => s + Number(b.grandTotal || 0), 0);
-
-        return { todayStr, todayTotal, todayCount, thisMonthTotal, thisMonthCount, lastMonthTotal, lastMonthCount, filteredBills, filteredTotal };
+        const filteredBills = selectedDateStr ? state.bills.filter(b => getBillLocalDateKey(b) === selectedDateStr) : state.bills;
+        return { todayStr, todayTotal, todayCount, thisMonthTotal, thisMonthCount, lastMonthTotal, lastMonthCount, filteredBills };
       }
 
       function buildReportsHTML(suffix) {
@@ -931,7 +866,6 @@
                 <div class="text-[11px] text-zinc-500">${m.lastMonthCount} bills</div>
               </div>
             </div>
-
             <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-[#faf7ef] border border-[#e7dfc9]">
               <div class="flex items-center gap-2">
                 <input id="calDate_${suffix}" type="date" value="${m.todayStr}" class="rounded-lg border border-[#dccda6] bg-white px-2.5 py-1.5 text-xs font-semibold" />
@@ -939,7 +873,6 @@
               </div>
               <button id="csvExport_${suffix}" type="button" class="btn-gold px-3 py-1.5 rounded-lg text-xs font-bold">Download CSV</button>
             </div>
-
             <div id="rows_${suffix}" class="space-y-2 max-h-60 overflow-y-auto"></div>
           </div>
         `;
@@ -1106,15 +1039,13 @@
         renderStaffItemsList();
       }
 
-      // ==================== EVENT LISTENERS ====================
       document.getElementById("tabBillingBtn").addEventListener("click", () => switchWorkspace("billing"));
       document.getElementById("tabStaffBtn").addEventListener("click", () => switchWorkspace("staff"));
 
-      // Billing Barcode Input (Auto-match + Enter)
       const billingInp = document.getElementById("billingBarcodeInput");
       billingInp.addEventListener("input", () => {
         const val = billingInp.value.trim();
-        if (val.length >= 4) {
+        if (val.length >= 3) {
           const exact = state.items.find(i => (i.barcode || "").trim() === val);
           if (exact) {
             addItemToCart(exact.id);
@@ -1158,14 +1089,10 @@
       document.getElementById("billingCamScanBtn").addEventListener("click", () => openCameraScanner("billing"));
       document.getElementById("staffCamScanBtn").addEventListener("click", () => openCameraScanner("staff"));
 
-      // Staff Barcode Input & Save
       const staffBarcodeInp = document.getElementById("staffBarcodeInput");
       staffBarcodeInp.addEventListener("change", () => fillStaffFormForBarcode(staffBarcodeInp.value));
       staffBarcodeInp.addEventListener("keydown", (e) => {
-        if (e.key === "Enter") {
-          e.preventDefault();
-          fillStaffFormForBarcode(staffBarcodeInp.value);
-        }
+        if (e.key === "Enter") { e.preventDefault(); fillStaffFormForBarcode(staffBarcodeInp.value); }
       });
 
       document.getElementById("staffSaveItemBtn").addEventListener("click", async () => {
@@ -1178,19 +1105,10 @@
         }
         if (staffEditingItemId) {
           const target = state.items.find(x => x.id === staffEditingItemId);
-          if (target) {
-            target.barcode = barcode;
-            target.name = name;
-            target.price = price;
-          }
+          if (target) { target.barcode = barcode; target.name = name; target.price = price; }
           showToast(`Updated: ${name}`);
         } else {
-          state.items.unshift({
-            id: "ITM-" + Date.now().toString().slice(-6),
-            barcode,
-            name,
-            price
-          });
+          state.items.unshift({ id: "ITM-" + Date.now().toString().slice(-6), barcode, name, price });
           showToast(`Saved: ${name}`);
         }
         resetStaffForm(true);
@@ -1201,7 +1119,6 @@
       document.getElementById("staffResetFormBtn").addEventListener("click", () => resetStaffForm(true));
       document.getElementById("staffListFilterInput").addEventListener("input", renderStaffItemsList);
 
-      // Cart & Bill Listeners
       document.getElementById("cashReceivedInput").addEventListener("input", renderCart);
       document.getElementById("clearCartBtn").addEventListener("click", () => {
         cart = [];
@@ -1212,19 +1129,16 @@
       document.getElementById("saveBillOnlyBtn").addEventListener("click", () => finalizeBill(false));
       document.getElementById("saveAndPrintBtn").addEventListener("click", () => finalizeBill(true));
 
-      // Camera Modal Controls
       document.getElementById("closeCameraModalBtn").addEventListener("click", closeCameraScanner);
       document.getElementById("applyManualCodeBtn").addEventListener("click", () => {
         handleCameraResult(document.getElementById("manualCameraCodeInput").value);
         document.getElementById("manualCameraCodeInput").value = "";
-          closeCameraScanner();
+        closeCameraScanner();
       });
 
-      // Reports & Admin Controls
       document.getElementById("openQuickReportsBtn").addEventListener("click", () => {
         const m = document.getElementById("quickReportsModal");
-        const area = document.getElementById("reportsMountArea");
-        area.innerHTML = buildReportsHTML("q");
+        document.getElementById("reportsMountArea").innerHTML = buildReportsHTML("q");
         bindReportsEvents("q");
         m.classList.remove("hidden");
         m.classList.add("flex");
@@ -1249,7 +1163,7 @@
       document.getElementById("closeAdminModalBtn").addEventListener("click", () => {
         const m = document.getElementById("adminModal");
         m.classList.add("hidden");
-        m.classList.remove("flex");
+        m.cllassList.remove("flex");
       });
       document.getElementById("lockAdminBtn").addEventListener("click", () => {
         activeAdminRole = null;
@@ -1258,15 +1172,9 @@
 
       function checkPin() {
         const pin = (document.getElementById("adminPinInput").value || "").trim();
-        if (pin === MASTER_PIN) {
-          activeAdminRole = "master";
-          renderUnlockedAdmin();
-        } else if (pin === OWNER_PIN) {
-          activeAdminRole = "owner";
-          renderUnlockedAdmin();
-        } else {
-          document.getElementById("adminPinError").classList.remove("hidden");
-        }
+        if (pin === MASTER_PIN) { activeAdminRole = "master"; renderUnlockedAdmin(); }
+        else if (pin === OWNER_PIN) { activeAdminRole = "owner"; renderUnlockedAdmin(); }
+        else { document.getElementById("adminPinError").classList.remove("hidden"); }
       }
       document.getElementById("adminPinSubmitBtn").addEventListener("click", checkPin);
       document.getElementById("adminPinInput").addEventListener("keydown", (e) => {
@@ -1276,7 +1184,6 @@
       window.addEventListener("online", pullFromSupabase);
       window.addEventListener("offline", () => setSupabaseIndicator(false, "Supabase Disconnected"));
 
-      // Start
       renderAll();
       pullFromSupabase();
       focusBillingInput();
