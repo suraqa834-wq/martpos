@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Mart POS — VVIP Cloud Edition</title>
+  <title>VVIP Mart POS — Sale Only</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -11,45 +11,44 @@
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-ivory: #faf8f4;
-      --card-surface: #ffffff;
-      --gold-primary: #b88b28;
-      --gold-dark: #8c6514;
-      --gold-soft: #fdf7e7;
-      --ink-main: #18181b;
-      --ink-muted: #64646e;
-      --line-soft: #ece5d5;
+      --bg-page: #f8f6f1;
+      --card-bg: #ffffff;
+      --gold: #b58724;
+      --gold-dark: #876010;
+      --gold-tint: #fdf7e6;
+      --border-soft: #e7dfc9;
+      --text-main: #18181b;
+      --text-muted: #64646e;
     }
     * { box-sizing: border-box; }
     body {
       font-family: 'Plus Jakarta Sans', sans-serif;
-      background: radial-gradient(circle at top, #fffdf9 0%, var(--bg-ivory) 55%, #f3eee3 100%);
-      color: var(--ink-main);
+      background: var(--bg-page);
+      color: var(--text-main);
       margin: 0;
       min-height: 100vh;
     }
     .font-royal { font-family: 'Cinzel', serif; }
-    .vvip-card {
-      background: var(--card-surface);
-      border: 1px solid var(--line-soft);
-      box-shadow: 0 12px 32px -18px rgba(24, 24, 27, 0.14);
+    .pos-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-soft);
+      box-shadow: 0 8px 24px -16px rgba(24, 24, 27, 0.14);
     }
-    .gold-btn {
-      background: linear-gradient(135deg, #c99a32 0%, #9b7016 100%);
+    .btn-gold {
+      background: linear-gradient(135deg, #c6962e 0%, #966b13 100%);
       color: #ffffff;
-      box-shadow: 0 8px 20px -8px rgba(155, 112, 22, 0.55);
-      transition: transform 0.15s ease, filter 0.15s ease;
+      transition: transform 0.12s ease, filter 0.15s ease;
     }
-    .gold-btn:hover { filter: brightness(1.04); }
-    .gold-btn:active { transform: scale(0.985); }
-    .soft-btn {
-      background: var(--gold-soft);
+    .btn-gold:hover { filter: brightness(1.04); }
+    .btn-gold:active { transform: scale(0.985); }
+    .btn-soft {
+      background: var(--gold-tint);
       color: var(--gold-dark);
-      border: 1px solid #e7d4a3;
-      transition: background 0.15s ease, transform 0.12s ease;
+      border: 1px solid #e3cf9b;
+      transition: transform 0.12s ease, background 0.15s ease;
     }
-    .soft-btn:hover { background: #faefd3; }
-    .soft-btn:active { transform: scale(0.985); }
+    .btn-soft:hover { background: #f8edd0; }
+    .btn-soft:active { transform: scale(0.985); }
 
     /* 80mm Thermal Print Styles */
     #receiptPrintArea { display: none; }
@@ -84,87 +83,85 @@
   </style>
 </head>
 <body>
-  <!-- Rush-Hour Toast Notification -->
-  <div id="posToast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-2xl bg-zinc-900 text-white px-4 py-3 text-xs font-semibold shadow-xl border border-zinc-700"></div>
+  <!-- Toast Notice -->
+  <div id="posToast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-xl bg-zinc-900 text-white px-4 py-3 text-xs font-semibold shadow-lg"></div>
 
-  <!-- Top VVIP Header (3-tap brand logo/title opens quick reports drawer) -->
-  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-[#ece5d5]">
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-[#e7dfc9]">
     <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div id="secretBrandTrigger" class="flex items-center gap-3 cursor-pointer select-none">
-        <div class="w-10 h-10 rounded-xl gold-btn flex items-center justify-center font-royal font-bold text-base">V</div>
+        <div class="w-10 h-10 rounded-xl btn-gold flex items-center justify-center font-royal font-bold text-base">V</div>
         <div>
           <div class="flex items-center gap-2">
-            <span id="headerStoreName" class="font-royal font-bold text-base sm:text-lg tracking-wide text-zinc-900">VVIP MART POS</span>
-            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#fdf7e7] text-[#8c6514] border border-[#e7d4a3]">Sale Only</span>
+            <span id="headerStoreName" class="font-royal font-bold text-base sm:text-lg text-zinc-900">VVIP MART POS</span>
+            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#fdf7e6] text-[#876010] border border-[#e3cf9b]">Sale Only</span>
           </div>
-          <p id="headerStoreSub" class="text-xs text-zinc-500">Fast Counter • 80mm Thermal • Cloud Sync</p>
+          <p id="headerStoreSub" class="text-xs text-zinc-500">80mm Thermal • Counter Billing</p>
         </div>
       </div>
 
       <div class="flex items-center gap-2 flex-wrap">
-        <span id="syncStatusBadge" class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-          <span id="syncStatusText">Ready</span>
+        <!-- Green = Connected, Red = Not Connected -->
+        <span id="syncStatusBadge" class="inline-flex items-center gap-2 text-xs font-bold px-3 py-1.5 rounded-full bg-red-50 text-red-700 border border-red-200">
+          <span id="syncStatusDot" class="w-2.5 h-2.5 rounded-full bg-red-600"></span>
+          <span id="syncStatusText">Supabase Disconnected</span>
         </span>
-        <button id="openQuickReportsBtn" type="button" class="soft-btn text-xs font-bold px-3.5 py-2 rounded-xl">
+        <button id="openQuickReportsBtn" type="button" class="btn-soft text-xs font-bold px-3.5 py-2 rounded-xl">
           Reports & History
         </button>
-        <button id="openAdminModalBtn" type="button" class="gold-btn text-xs font-bold px-3.5 py-2 rounded-xl">
+        <button id="openAdminModalBtn" type="button" class="btn-gold text-xs font-bold px-3.5 py-2 rounded-xl">
           Admin Panel
         </button>
       </div>
     </div>
   </header>
 
-  <!-- Main Counter Grid -->
+  <!-- Main Counter Layout -->
   <main class="max-w-7xl mx-auto px-4 py-5 grid grid-cols-1 lg:grid-cols-12 gap-5">
-    <!-- Left 7 Cols: Search, Camera Scan & Catalog -->
+    <!-- Catalog & Scan Side -->
     <section class="lg:col-span-7 space-y-4">
-      <div class="vvip-card rounded-2xl p-4 space-y-3">
+      <div class="pos-card rounded-2xl p-4 space-y-3">
         <div class="flex flex-col sm:flex-row gap-2.5">
-          <div class="relative flex-1">
-            <input
-              id="searchScanInput"
-              type="text"
-              autocomplete="off"
-              autofocus
-              placeholder="Scan barcode or type item name / code..."
-              class="w-full rounded-xl border border-[#e3dac6] bg-[#fffdf9] px-4 py-3 text-sm font-medium text-zinc-900 focus:outline-none focus:border-[#b88b28]"
-            />
-          </div>
+          <input
+            id="searchScanInput"
+            type="text"
+            autocomplete="off"
+            placeholder="Scan barcode or search item name..."
+            class="flex-1 rounded-xl border border-[#dfd5bc] bg-[#fffefa] px-4 py-3 text-sm font-medium text-zinc-900 focus:outline-none focus:border-[#b58724]"
+          />
           <div class="flex gap-2">
-            <button id="cameraScanBtn" type="button" class="gold-btn px-4 py-3 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap">
+            <button id="cameraScanBtn" type="button" class="btn-gold px-4 py-3 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap">
               Camera Scan
             </button>
-            <button id="quickAddOpenBtn" type="button" class="soft-btn px-4 py-3 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap">
+            <button id="quickAddOpenBtn" type="button" class="btn-soft px-4 py-3 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap">
               + Quick Item
             </button>
           </div>
         </div>
         <div class="flex items-center justify-between text-xs text-zinc-500 px-0.5">
           <span id="catalogCountLabel">0 items loaded</span>
-          <span>Scanner auto-adds exact barcode • Press Enter to add top match</span>
+          <span>Exact barcode auto-adds • Enter adds match</span>
         </div>
       </div>
 
-      <div class="vvip-card rounded-2xl p-4">
+      <div class="pos-card rounded-2xl p-4">
         <div class="flex items-center justify-between mb-3">
-          <h2 class="font-bold text-sm uppercase tracking-wider text-[#8c6514]">Items Catalog</h2>
-          <button id="clearSearchBtn" type="button" class="text-xs font-semibold text-zinc-500 hover:text-zinc-800">Reset Search</button>
+          <h2 class="font-bold text-xs uppercase tracking-wider text-[#876010]">Items Catalog</h2>
+          <button id="clearSearchBtn" type="button" class="text-xs font-semibold text-zinc-500 hover:text-zinc-800">Reset</button>
         </div>
         <div id="catalogGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 max-h-[460px] overflow-y-auto pr-1"></div>
       </div>
     </section>
 
-    <!-- Right 5 Cols: Active Bill, Optional Cash/Change & Checkout -->
+    <!-- Current Bill Side -->
     <section class="lg:col-span-5">
-      <div class="vvip-card rounded-2xl p-4 space-y-4 sticky top-20">
-        <div class="flex items-center justify-between border-b border-[#f0eadc] pb-3">
+      <div class="pos-card rounded-2xl p-4 space-y-4 sticky top-20">
+        <div class="flex items-center justify-between border-b border-[#f0ead9] pb-3">
           <div>
             <h2 class="font-bold text-base text-zinc-900">Current Sale Bill</h2>
             <p id="activeInvoicePreview" class="text-xs text-zinc-500">Ready for items</p>
           </div>
-          <button id="clearCartBtn" type="button" class="text-xs font-bold text-rose-600 hover:text-rose-700 px-2.5 py-1.5 rounded-lg bg-rose-50">
+          <button id="clearCartBtn" type="button" class="text-xs font-bold text-red-600 hover:text-red-700 px-2.5 py-1.5 rounded-lg bg-red-50">
             Clear Bill
           </button>
         </div>
@@ -173,7 +170,7 @@
           <div class="text-center py-8 text-sm text-zinc-400">No items in current bill</div>
         </div>
 
-        <div class="bg-[#faf7f0] border border-[#ede4cf] rounded-xl p-3.5 space-y-2 text-sm">
+        <div class="bg-[#faf7ef] border border-[#ece2ca] rounded-xl p-3.5 space-y-2 text-sm">
           <div class="flex justify-between text-zinc-600">
             <span>Subtotal</span>
             <span id="subtotalDisplay" class="font-semibold">PKR 0</span>
@@ -182,17 +179,17 @@
             <span id="taxLabelDisplay">Tax (Above 1,000)</span>
             <span id="taxDisplay" class="font-semibold">PKR 0</span>
           </div>
-          <div class="border-t border-[#e5dac2] pt-2 flex justify-between items-baseline">
+          <div class="border-t border-[#e4d9be] pt-2 flex justify-between items-baseline">
             <span class="font-bold text-zinc-900">Grand Total</span>
-            <span id="grandTotalDisplay" class="text-xl font-extrabold text-[#8c6514]">PKR 0</span>
+            <span id="grandTotalDisplay" class="text-xl font-extrabold text-[#876010]">PKR 0</span>
           </div>
         </div>
 
         <!-- Optional Cash Received & Change Due -->
-        <div class="border border-[#ece5d5] rounded-xl p-3 space-y-2.5 bg-white">
+        <div class="border border-[#e7dfc9] rounded-xl p-3 space-y-2 bg-white">
           <div class="flex items-center justify-between">
             <label for="cashReceivedInput" class="text-xs font-bold text-zinc-700">Cash Received (Optional)</label>
-            <span class="text-[11px] text-zinc-400">Leave blank for fast checkout</span>
+            <span class="text-[11px] text-zinc-400">Blank if exact</span>
           </div>
           <input
             id="cashReceivedInput"
@@ -200,10 +197,10 @@
             min="0"
             step="any"
             placeholder="e.g. 5000 on an 800 bill"
-            class="w-full rounded-xl border border-[#e3dac6] px-3.5 py-2.5 text-sm font-semibold text-zinc-900 focus:outline-none focus:border-[#b88b28]"
+            class="w-full rounded-xl border border-[#dfd5bc] px-3.5 py-2.5 text-sm font-semibold text-zinc-900 focus:outline-none focus:border-[#b58724]"
           />
           <p id="cashShortWarning" class="hidden text-[11px] font-semibold text-amber-700">
-            Entered cash is less than Grand Total.
+            Cash received is less than Grand Total.
           </p>
           <div class="flex items-center justify-between text-xs pt-0.5">
             <span class="font-semibold text-zinc-600">Change to Return:</span>
@@ -212,10 +209,10 @@
         </div>
 
         <div class="grid grid-cols-2 gap-2.5">
-          <button id="saveBillOnlyBtn" type="button" class="soft-btn py-3 rounded-xl text-xs sm:text-sm font-bold">
+          <button id="saveBillOnlyBtn" type="button" class="btn-soft py-3 rounded-xl text-xs sm:text-sm font-bold">
             Save Bill
           </button>
-          <button id="saveAndPrintBtn" type="button" class="gold-btn py-3 rounded-xl text-xs sm:text-sm font-bold">
+          <button id="saveAndPrintBtn" type="button" class="btn-gold py-3 rounded-xl text-xs sm:text-sm font-bold">
             Save & Print 80mm
           </button>
         </div>
@@ -223,15 +220,15 @@
     </section>
   </main>
 
-  <!-- Quick Reports & Sales History Modal -->
-  <div id="quickReportsModal" class="fixed inset-0 z-40 hidden bg-black/50 backdrop-blur-xs items-center justify-center p-4">
-    <div class="vvip-card rounded-2xl w-full max-w-3xl max-h-[88vh] overflow-y-auto p-5 space-y-4">
+  <!-- Quick Reports & History Modal -->
+  <div id="quickReportsModal" class="fixed inset-0 z-40 hidden bg-black/50 items-center justify-center p-4">
+    <div class="pos-card rounded-2xl w-full max-w-3xl max-h-[88vh] overflow-y-auto p-5 space-y-4">
       <div class="flex items-center justify-between border-b border-[#efe8d8] pb-3">
         <div>
           <h3 class="font-bold text-lg text-zinc-900">Sales Summary & History</h3>
-          <p class="text-xs text-zinc-500">Shop local time • Daily, monthly, calendar filter & export</p>
+          <p class="text-xs text-zinc-500">Daily, monthly, calendar filter & export</p>
         </div>
-        <button id="closeQuickReportsBtn" type="button" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-zinc-100 text-zinc-700 hover:bg-zinc-200">
+        <button id="closeQuickReportsBtn" type="button" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-zinc-100 text-zinc-700">
           Close
         </button>
       </div>
@@ -240,50 +237,48 @@
   </div>
 
   <!-- Dual-PIN Admin Modal (No default PIN hints shown) -->
-  <div id="adminModal" class="fixed inset-0 z-50 hidden bg-black/55 backdrop-blur-xs items-center justify-center p-4">
-    <div class="vvip-card rounded-2xl w-full max-w-4xl max-h-[90vh] overflow-y-auto p-5 space-y-4">
+  <div id="adminModal" class="fixed inset-0 z-50 hidden bg-black/55 items-center justify-center p-4">
+    <div class="pos-card rounded-2xl w-full max-w-4xl max-h-[90vh] overflow-y-auto p-5 space-y-4">
       <div class="flex items-center justify-between border-b border-[#efe8d8] pb-3">
         <div>
           <h3 class="font-bold text-lg text-zinc-900">Admin Panel</h3>
-          <p id="adminRoleSubtitle" class="text-xs text-zinc-500">Enter your PIN to continue</p>
+          <p id="adminRoleSubtitle" class="text-xs text-zinc-500">Enter PIN to open</p>
         </div>
         <div class="flex items-center gap-2">
           <button id="lockAdminBtn" type="button" class="hidden text-xs font-bold px-3 py-1.5 rounded-lg bg-amber-50 text-amber-800 border border-amber-200">
-            Lock PIN
+            Lock
           </button>
-          <button id="closeAdminModalBtn" type="button" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-zinc-100 text-zinc-700 hover:bg-zinc-200">
+          <button id="closeAdminModalBtn" type="button" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-zinc-100 text-zinc-700">
             Close
           </button>
         </div>
       </div>
 
-      <!-- PIN Login Box -->
       <div id="adminPinGate" class="max-w-sm mx-auto py-6 space-y-3">
-        <label for="adminPinInput" class="block text-xs font-bold uppercase tracking-wider text-zinc-600">Access PIN</label>
+        <label for="adminPinInput" class="block text-xs font-bold uppercase tracking-wider text-zinc-600">PIN Code</label>
         <input
           id="adminPinInput"
           type="password"
           inputmode="numeric"
           autocomplete="off"
           placeholder="Enter PIN"
-          class="w-full rounded-xl border border-[#decfa8] bg-[#fffdf8] px-4 py-3 text-base font-bold tracking-widest text-zinc-900 focus:outline-none focus:border-[#b88b28]"
+          class="w-full rounded-xl border border-[#dccda6] bg-[#fffdf8] px-4 py-3 text-base font-bold tracking-widest text-zinc-900 focus:outline-none focus:border-[#b58724]"
         />
-        <p id="adminPinError" class="text-xs font-semibold text-rose-600 hidden">Invalid PIN. Please try again.</p>
-        <button id="adminPinSubmitBtn" type="button" class="w-full gold-btn py-3 rounded-xl text-sm font-bold">
-          Unlock Panel
+        <p id="adminPinError" class="text-xs font-semibold text-red-600 hidden">Invalid PIN.</p>
+        <button id="adminPinSubmitBtn" type="button" class="w-full btn-gold py-3 rounded-xl text-sm font-bold">
+          Unlock
         </button>
       </div>
 
-      <!-- Unlocked Panel Container -->
       <div id="adminUnlockedBody" class="hidden space-y-5"></div>
     </div>
   </div>
 
   <!-- Camera Scanner Modal -->
   <div id="cameraModal" class="fixed inset-0 z-50 hidden bg-black/70 items-center justify-center p-4">
-    <div class="vvip-card rounded-2xl w-full max-w-md p-4 space-y-3">
+    <div class="pos-card rounded-2xl w-full max-w-md p-4 space-y-3">
       <div class="flex items-center justify-between">
-        <h3 class="font-bold text-base text-zinc-900">Live Camera Barcode Scanner</h3>
+        <h3 class="font-bold text-base text-zinc-900">Camera Barcode Scanner</h3>
         <button id="closeCameraModalBtn" type="button" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-zinc-100 text-zinc-700">
           Close
         </button>
@@ -294,11 +289,11 @@
         <input
           id="manualCameraCodeInput"
           type="text"
-          placeholder="Or type/paste barcode manually..."
-          class="flex-1 rounded-xl border border-[#e3dac6] px-3 py-2 text-xs font-medium"
+          placeholder="Enter barcode manually if needed..."
+          class="flex-1 rounded-xl border border-[#dfd5bc] px-3 py-2 text-xs font-medium"
         />
-        <button id="applyManualCodeBtn" type="button" class="soft-btn px-3.5 py-2 rounded-xl text-xs font-bold">
-          Add Code
+        <button id="applyManualCodeBtn" type="button" class="btn-soft px-3.5 py-2 rounded-xl text-xs font-bold">
+          Add
         </button>
       </div>
     </div>
@@ -306,37 +301,38 @@
 
   <!-- Quick Add Item Modal -->
   <div id="quickItemModal" class="fixed inset-0 z-50 hidden bg-black/55 items-center justify-center p-4">
-    <div class="vvip-card rounded-2xl w-full max-w-md p-5 space-y-3">
+    <div class="pos-card rounded-2xl w-full max-w-md p-5 space-y-3">
       <div class="flex items-center justify-between">
         <h3 class="font-bold text-base text-zinc-900">+ Quick Item</h3>
         <button id="closeQuickItemBtn" type="button" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-zinc-100 text-zinc-700">Close</button>
       </div>
       <div class="space-y-2.5">
-        <input id="quickBarcodeInput" type="text" placeholder="Barcode (optional)" class="w-full rounded-xl border border-[#e3dac6] px-3.5 py-2.5 text-sm" />
-        <input id="quickNameInput" type="text" placeholder="Item Name *" class="w-full rounded-xl border border-[#e3dac6] px-3.5 py-2.5 text-sm" />
-        <input id="quickPriceInput" type="number" min="0" step="any" placeholder="Price (PKR) *" class="w-full rounded-xl border border-[#e3dac6] px-3.5 py-2.5 text-sm" />
+        <input id="quickBarcodeInput" type="text" placeholder="Barcode (optional)" class="w-full rounded-xl border border-[#dfd5bc] px-3.5 py-2.5 text-sm" />
+        <input id="quickNameInput" type="text" placeholder="Item Name *" class="w-full rounded-xl border border-[#dfd5bc] px-3.5 py-2.5 text-sm" />
+        <input id="quickPriceInput" type="number" min="0" step="any" placeholder="Price (PKR) *" class="w-full rounded-xl border border-[#dfd5bc] px-3.5 py-2.5 text-sm" />
       </div>
-      <button id="saveQuickItemBtn" type="button" class="w-full gold-btn py-3 rounded-xl text-sm font-bold">
+      <button id="saveQuickItemBtn" type="button" class="w-full btn-gold py-3 rounded-xl text-sm font-bold">
         Save & Add to Bill
       </button>
     </div>
   </div>
 
-  <!-- 80mm Receipt Print Container -->
+  <!-- 80mm Receipt Print Area -->
   <div id="receiptPrintArea"></div>
     <script>
     (function () {
-      // Supabase Keys & Target Row (Preserved)
+      // Supabase Keys & Target Row
       const SUPABASE_URL = "https://thillvxjdowqwzxaejlj.supabase.co";
       const SUPABASE_KEY = "sb_publishable_jgNDszgz1HRJImhtqIo2pg_FBBTqfQ7";
       const TABLE_NAME = "pos_store";
       const ROW_ID = "main_shop";
 
-      // Dual Access PINs
+      // Dual PINs
       const OWNER_PIN = "123456789";
       const MASTER_PIN = "03231224080";
 
       const STORAGE_KEY = "mart_pos_vvip_state_v1";
+      const LEGACY_KEYS = ["mart_pos_state", "pos_state", "vvip_mart_pos_state"];
       const DOWNLOAD_STATS_KEY = "mart_pos_vvip_downloads_v1";
 
       const SAMPLE_ITEMS = [
@@ -347,7 +343,6 @@
         { id: "ITM-105", barcode: "890105", name: "Dishwash Liquid", price: 250 }
       ];
 
-      // Local Shop Date Helper (Avoids UTC midnight shift)
       function getLocalDateKey(dateObj = new Date()) {
         const y = dateObj.getFullYear();
         const m = String(dateObj.getMonth() + 1).padStart(2, "0");
@@ -358,7 +353,7 @@
       function createDefaultState() {
         return {
           shopName: "VVIP MART POS",
-          shopSubtitle: "80mm Thermal • Sale Only",
+          shopSubtitle: "80mm Thermal • Counter Billing",
           taxEnabled: true,
           taxThreshold: 1000,
           taxRate: 5,
@@ -366,6 +361,30 @@
           bills: [],
           updatedAt: new Date().toISOString()
         };
+      }
+
+      function loadLocalState() {
+        try {
+          const keysToCheck = [STORAGE_KEY, ...LEGACY_KEYS];
+          for (const k of keysToCheck) {
+            const raw = localStorage.getItem(k);
+            if (!raw) continue;
+            const parsed = JSON.parse(raw);
+            if (parsed && (Array.isArray(parsed.items) || Array.isArray(parsed.bills) || parsed.shopName)) {
+              const merged = {
+                ...createDefaultState(),
+                ...parsed,
+                items: Array.isArray(parsed.items) && parsed.items.length ? parsed.items : SAMPLE_ITEMS.slice(),
+                bills: Array.isArray(parsed.bills) ? parsed.bills : []
+              };
+              localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
+              return merged;
+            }
+          }
+          return createDefaultState();
+        } catch (e) {
+          return createDefaultState();
+        }
       }
 
       let state = loadLocalState();
@@ -383,7 +402,7 @@
         el.textContent = msg;
         el.classList.remove("hidden");
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => el.classList.add("hidden"), 2600);
+        toastTimer = setTimeout(() => el.classList.add("hidden"), 2500);
       }
 
       function focusSearchBox() {
@@ -391,73 +410,36 @@
         if (inp) inp.focus();
       }
 
-      function loadLocalState() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return createDefaultState();
-          const parsed = JSON.parse(raw);
-          return {
-            ...createDefaultState(),
-            ...parsed,
-            items: Array.isArray(parsed.items) ? parsed.items : SAMPLE_ITEMS.slice(),
-            bills: Array.isArray(parsed.bills) ? parsed.bills : []
-          };
-        } catch (e) {
-          return createDefaultState();
-        }
-      }
-
       function saveLocalState() {
         state.updatedAt = new Date().toISOString();
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       }
 
-      function getDownloadRatioInfo() {
-        try {
-          const stats = JSON.parse(localStorage.getItem(DOWNLOAD_STATS_KEY) || "{}");
-          const count = Number(stats.count || 0);
-          const totalBills = state.bills.length || 1;
-          const ratioPct = Math.min(100, Math.round((count / totalBills) * 100));
-          return {
-            count,
-            lastAt: stats.lastAt || "Never",
-            ratioText: `${count} downloads / ${state.bills.length} bills (${ratioPct}%)`
-          };
-        } catch (e) {
-          return { count: 0, lastAt: "Never", ratioText: `0 downloads / ${state.bills.length} bills` };
-        }
-      }
-
-      function recordDownloadAction() {
-        try {
-          const stats = JSON.parse(localStorage.getItem(DOWNLOAD_STATS_KEY) || "{}");
-          const next = {
-            count: Number(stats.count || 0) + 1,
-            lastAt: new Date().toLocaleString()
-          };
-          localStorage.setItem(DOWNLOAD_STATS_KEY, JSON.stringify(next));
-        } catch (e) {}
-      }
-
-      function setSyncBadge(text, ok = true) {
-        const el = document.getElementById("syncStatusText");
+      // Green when Supabase connected/synced, Red when disconnected/failed
+      function setSupabaseIndicator(connected, labelText) {
         const badge = document.getElementById("syncStatusBadge");
-        if (el) el.textContent = text;
+        const dot = document.getElementById("syncStatusDot");
+        const txt = document.getElementById("syncStatusText");
+        if (txt) txt.textContent = labelText || (connected ? "Supabase Connected" : "Supabase Disconnected");
         if (badge) {
-          badge.className = ok
-            ? "inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200"
-            : "inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200";
+          badge.className = connected
+            ? "inline-flex items-center gap-2 text-xs font-bold px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200"
+            : "inline-flex items-center gap-2 text-xs font-bold px-3 py-1.5 rounded-full bg-red-50 text-red-700 border border-red-200";
+        }
+        if (dot) {
+          dot.className = connected
+            ? "w-2.5 h-2.5 rounded-full bg-emerald-600"
+            : "w-2.5 h-2.5 rounded-full bg-red-600";
         }
       }
 
       async function syncToSupabase() {
         saveLocalState();
-        if (!SUPABASE_URL || !SUPABASE_KEY) {
-          setSyncBadge("Local Only", false);
+        if (!SUPABASE_URL || !SUPABASE_KEY || (typeof navigator !== "undefined" && navigator.onLine === false)) {
+          setSupabaseIndicator(false, "Supabase Disconnected");
           return;
         }
         try {
-          setSyncBadge("Syncing...", true);
           const res = await fetch(`${SUPABASE_URL}/rest/v1/${TABLE_NAME}?on_conflict=id`, {
             method: "POST",
             headers: {
@@ -473,14 +455,17 @@
             }])
           });
           if (!res.ok) throw new Error("HTTP " + res.status);
-          setSyncBadge("Cloud Synced", true);
+          setSupabaseIndicator(true, "Supabase Connected");
         } catch (err) {
-          setSyncBadge("Local Saved", false);
+          setSupabaseIndicator(false, "Supabase Disconnected");
         }
       }
 
       async function pullFromSupabase() {
-        if (!SUPABASE_URL || !SUPABASE_KEY) return;
+        if (!SUPABASE_URL || !SUPABASE_KEY || (typeof navigator !== "undefined" && navigator.onLine === false)) {
+          setSupabaseIndicator(false, "Supabase Disconnected");
+          return;
+        }
         try {
           const res = await fetch(`${SUPABASE_URL}/rest/v1/${TABLE_NAME}?id=eq.${encodeURIComponent(ROW_ID)}&select=payload,updated_at`, {
             headers: {
@@ -488,27 +473,59 @@
               "Authorization": `Bearer ${SUPABASE_KEY}`
             }
           });
-          if (!res.ok) return;
+          if (!res.ok) throw new Error("HTTP " + res.status);
           const rows = await res.json();
           if (Array.isArray(rows) && rows.length > 0 && rows[0].payload) {
             const cloud = rows[0].payload;
             const localTime = new Date(state.updatedAt || 0).getTime();
             const cloudTime = new Date(rows[0].updated_at || cloud.updatedAt || 0).getTime();
-            if (cloudTime > localTime) {
+            const cloudItems = Array.isArray(cloud.items) ? cloud.items : [];
+            const cloudBills = Array.isArray(cloud.bills) ? cloud.bills : [];
+
+            if (cloudTime > localTime && (cloudItems.length > 0 || state.items.length === 0)) {
               state = {
                 ...createDefaultState(),
                 ...cloud,
-                items: Array.isArray(cloud.items) ? cloud.items : state.items,
-                bills: Array.isArray(cloud.bills) ? cloud.bills : state.bills
+                items: cloudItems.length ? cloudItems : state.items,
+                bills: cloudBills.length ? cloudBills : state.bills
               };
               saveLocalState();
               renderAll();
+            } else if (state.items.length > 0) {
+              await syncToSupabase();
             }
-            setSyncBadge("Cloud Synced", true);
+            setSupabaseIndicator(true, "Supabase Connected");
+          } else {
+            await syncToSupabase();
           }
         } catch (err) {
-          setSyncBadge("Local Ready", false);
+          setSupabaseIndicator(false, "Supabase Disconnected");
         }
+      }
+
+      function getDownloadRatioInfo() {
+        try {
+          const stats = JSON.parse(localStorage.getItem(DOWNLOAD_STATS_KEY) || "{}");
+          const count = Number(stats.count || 0);
+          const totalBills = state.bills.length || 1;
+          const ratioPct = Math.min(100, Math.round((count / totalBills) * 100));
+          return {
+            count,
+            ratioText: `${count} / ${state.bills.length} (${ratioPct}%)`
+          };
+        } catch (e) {
+          return { count: 0, ratioText: `0 / ${state.bills.length}` };
+        }
+      }
+
+      function recordDownloadAction() {
+        try {
+          const stats = JSON.parse(localStorage.getItem(DOWNLOAD_STATS_KEY) || "{}");
+          localStorage.setItem(DOWNLOAD_STATS_KEY, JSON.stringify({
+            count: Number(stats.count || 0) + 1,
+            lastAt: new Date().toLocaleString()
+          }));
+        } catch (e) {}
       }
 
       function escapeHtml(str) {
@@ -569,11 +586,12 @@
 
       function renderHeader() {
         document.getElementById("headerStoreName").textContent = state.shopName || "VVIP MART POS";
-        document.getElementById("headerStoreSub").textContent = state.shopSubtitle || "80mm Thermal • Sale Only";
+        document.getElementById("headerStoreSub").textContent = state.shopSubtitle || "80mm Thermal • Counter Billing";
       }
 
       function getFilteredItems() {
         const q = (document.getElementById("searchScanInput").value || "").trim().toLowerCase();
+        if (!q) return state.items;
         return state.items.filter(item =>
           (item.name || "").toLowerCase().includes(q) ||
           (item.barcode || "").toLowerCase().includes(q) ||
@@ -584,11 +602,10 @@
       function renderCatalog() {
         const grid = document.getElementById("catalogGrid");
         const filtered = getFilteredItems();
-
-        document.getElementById("catalogCountLabel").textContent = `${filtered.length} of ${state.items.length} items shown`;
+        document.getElementById("catalogCountLabel").textContent = `${filtered.length} of ${state.items.length} items`;
 
         if (!filtered.length) {
-          grid.innerHTML = `<div class="col-span-full text-center py-8 text-sm text-zinc-400">No matching item found</div>`;
+          grid.innerHTML = `<div class="col-span-full text-center py-8 text-sm text-zinc-400">No item found</div>`;
           return;
         }
 
@@ -596,13 +613,13 @@
           <button
             type="button"
             data-add-id="${escapeHtml(item.id)}"
-            class="text-left p-3.5 rounded-xl border border-[#ece5d5] bg-[#fffdf9] hover:border-[#b88b28] hover:bg-[#fdf7e7]/60 transition flex flex-col justify-between gap-2"
+            class="text-left p-3.5 rounded-xl border border-[#e7dfc9] bg-[#fffefa] hover:border-[#b58724] hover:bg-[#fdf7e6]/70 transition flex flex-col justify-between gap-2"
           >
             <div>
               <div class="text-[11px] font-mono text-zinc-400">${escapeHtml(item.barcode || item.id)}</div>
               <div class="font-bold text-sm text-zinc-900 line-clamp-2">${escapeHtml(item.name)}</div>
             </div>
-            <div class="font-extrabold text-sm text-[#8c6514]">${formatPKR(item.price)}</div>
+            <div class="font-extrabold text-sm text-[#876010]">${formatPKR(item.price)}</div>
           </button>
         `).join("");
 
@@ -618,11 +635,8 @@
         const item = state.items.find(i => i.id === itemId);
         if (!item) return;
         const existing = cart.find(c => c.id === item.id);
-        if (existing) {
-          existing.qty += 1;
-        } else {
-          cart.push({ id: item.id, name: item.name, price: Number(item.price), qty: 1 });
-        }
+        if (existing) existing.qty += 1;
+        else cart.push({ id: item.id, name: item.name, price: Number(item.price), qty: 1 });
         renderCart();
       }
 
@@ -632,7 +646,7 @@
           list.innerHTML = `<div class="text-center py-8 text-sm text-zinc-400">No items in current bill</div>`;
         } else {
           list.innerHTML = cart.map((row, idx) => `
-            <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-[#f0eadc] bg-[#fffdf9]">
+            <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-[#efe8d8] bg-[#fffefa]">
               <div class="min-w-0 flex-1">
                 <div class="text-xs font-bold text-zinc-900 truncate">${escapeHtml(row.name)}</div>
                 <div class="text-[11px] text-zinc-500">${formatPKR(row.price)} each</div>
@@ -641,7 +655,7 @@
                 <button type="button" data-qty-dec="${idx}" class="w-7 h-7 rounded-lg bg-zinc-100 font-bold text-sm">-</button>
                 <span class="w-6 text-center text-xs font-bold">${row.qty}</span>
                 <button type="button" data-qty-inc="${idx}" class="w-7 h-7 rounded-lg bg-zinc-100 font-bold text-sm">+</button>
-                <button type="button" data-qty-del="${idx}" class="w-7 h-7 rounded-lg bg-rose-50 text-rose-600 font-bold text-xs">x</button>
+                <button type="button" data-qty-del="${idx}" class="w-7 h-7 rounded-lg bg-red-50 text-red-600 font-bold text-xs">x</button>
               </div>
             </div>
           `).join("");
@@ -741,7 +755,7 @@
 
       async function finalizeBill(shouldPrint) {
         if (!cart.length) {
-          showToast("Add at least one item to the bill first.");
+          showToast("Add items to bill first.");
           focusSearchBox();
           return;
         }
@@ -754,7 +768,7 @@
         renderCart();
         showToast(
           bill.changeDue > 0
-            ? `Saved ${bill.invoiceNo} • Change Return: ${formatPKR(bill.changeDue)}`
+            ? `Saved ${bill.invoiceNo} • Change: ${formatPKR(bill.changeDue)}`
             : `Saved ${bill.invoiceNo} (${formatPKR(bill.grandTotal)})`
         );
         focusSearchBox();
@@ -773,7 +787,7 @@
         const todayStr = getLocalDateKey(now);
         const thisMonthPrefix = todayStr.slice(0, 7);
 
-        const prevMonthDate = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+        const prevMonthDate = new Date(now.getFullYear(), now.getMonth()  - 1, 1);
         const lastMonthPrefix = `${prevMonthDate.getFullYear()}-${String(prevMonthDate.getMonth() + 1).padStart(2, "0")}`;
 
         let todayTotal = 0, todayCount = 0;
@@ -791,7 +805,7 @@
         const monthDiff = thisMonthTotal - lastMonthTotal;
         const monthDiffLabel = lastMonthTotal > 0
           ? `${monthDiff >= 0 ? "+" : ""}${Math.round((monthDiff / lastMonthTotal) * 100)}% vs last month`
-          : (thisMonthTotal > 0 ? "Active this month" : "No prior month baseline");
+          : (thisMonthTotal > 0 ? "Active this month" : "No prior month");
 
         const filteredBills = selectedDateStr
           ? state.bills.filter(b => getBillLocalDateKey(b) === selectedDateStr)
@@ -800,7 +814,7 @@
         const filteredTotal = filteredBills.reduce((s, b) => s + Number(b.grandTotal || 0), 0);
 
         return {
-          todayStr, tod           todayStr, todayTotal, todayCount,
+          todayStr, todayTotal, todayCount,
           thisMonthTotal, thisMonthCount, monthDiffLabel,
           lastMonthTotal, lastMonthCount,
           filteredBills, filteredTotal
@@ -827,28 +841,27 @@
         return `
           <div class="space-y-4">
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div class="p-3.5 rounded-xl bg-[#faf7f0] border border-[#eae0c9]">
-                <div class="text-xs text-zinc-500 font-semibold">Today Sales (${m.todayStr})</div>
+              <div class="p-3.5 rounded-xl bg-[#faf7ef] border border-[#eae0c8]">
+                <div class="text-xs text-zinc-500 font-semibold">Today (${m.todayStr})</div>
                 <div class="text-lg font-extrabold text-zinc-900 mt-0.5">${formatPKR(m.todayTotal)}</div>
                 <div class="text-[11px] text-zinc-500">${m.todayCount} bills</div>
               </div>
-              <div class="p-3.5 rounded-xl bg-[#faf7f0] border border-[#eae0c9]">
-                <div class="text-xs text-zinc-500 font-semibold">This Month Sales</div>
-                <div class="text-lg font-extrabold text-[#8c6514] mt-0.5">${formatPKR(m.thisMonthTotal)}</div>
+              <div class="p-3.5 rounded-xl bg-[#faf7ef] border border-[#eae0c8]">
+                <div class="text-xs text-zinc-500 font-semibold">This Month</div>
+                <div class="text-lg font-extrabold text-[#876010] mt-0.5">${formatPKR(m.thisMonthTotal)}</div>
                 <div class="text-[11px] text-zinc-500">${m.thisMonthCount} bills • ${m.monthDiffLabel}</div>
               </div>
-              <div class="p-3.5 rounded-xl bg-[#faf7f0] border border-[#eae0c9]">
-                <div class="text-xs text-zinc-500 font-semibold">Last Month Sales</div>
+              <div class="p-3.5 rounded-xl bg-[#faf7ef] border border-[#eae0c8]">
+                <div class="text-xs text-zinc-500 font-semibold">Last Month</div>
                 <div class="text-lg font-extrabold text-zinc-900 mt-0.5">${formatPKR(m.lastMonthTotal)}</div>
                 <div class="text-[11px] text-zinc-500">${m.lastMonthCount} bills</div>
               </div>
             </div>
 
-            <!-- Last 7 Days Graphical Sales + Download Ratio -->
-            <div class="p-3.5 rounded-xl border border-[#ece5d5] bg-white space-y-2.5">
+            <div class="p-3.5 rounded-xl border border-[#e7dfc9] bg-white space-y-2.5">
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <span class="text-xs font-bold uppercase tracking-wider text-zinc-700">Last 7 Days Graphical Sales</span>
-                <span class="text-xs font-semibold text-[#8c6514] bg-[#fdf7e7] px-2.5 py-1 rounded-lg border border-[#e7d4a3]">
+                <span class="text-xs font-bold uppercase tracking-wider text-zinc-700">Last 7 Days Sales</span>
+                <span class="text-xs font-semibold text-[#876010] bg-[#fdf7e6] px-2.5 py-1 rounded-lg border border-[#e3cf9b]">
                   Download Ratio: ${dlInfo.ratioText}
                 </span>
               </div>
@@ -857,7 +870,7 @@
                   const pct = Math.max(8, Math.round((bar.sum / maxBar) * 100));
                   return `
                     <div class="flex flex-col items-center justify-end h-full gap-1">
-                      <div class="w-full rounded-t-md bg-gradient-to-t from-[#9b7016] to-[#d5a83c]" style="height:${pct}%" title="${bar.key}:${formatPKR(bar.sum)}"></div>
+                      <div class="w-full rounded-t-md bg-gradient-to-t from-[#966b13] to-[#d4a538]" style="height:${pct}%" title="${bar.key}: ${formatPKR(bar.sum)}"></div>
                       <span class="text-[10px] text-zinc-500 font-semibold">${bar.key}</span>
                     </div>
                   `;
@@ -865,26 +878,24 @@
               </div>
             </div>
 
-            <!-- Calendar Filter & Download Controls -->
-            <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-[#faf7f0] border border-[#ece5d5]">
+            <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-[#faf7ef] border border-[#e7dfc9]">
               <div class="flex items-center gap-2 flex-wrap">
-                <label class="text-xs font-bold text-zinc-700">Calendar Date:</label>
-                <input id="calDate_${containerIdSuffix}" type="date" value="${todayDefault}" class="rounded-lg border border-[#decfa8] bg-white px-2.5 py-1.5 text-xs font-semibold" />
+                <label class="text-xs font-bold text-zinc-700">Calendar:</label>
+                <input id="calDate_${containerIdSuffix}" type="date" value="${todayDefault}" class="rounded-lg border border-[#dccda6] bg-white px-2.5 py-1.5 text-xs font-semibold" />
                 <button id="showAllBillsBtn_${containerIdSuffix}" type="button" class="text-xs font-bold px-2.5 py-1.5 rounded-lg bg-white border border-zinc-200 text-zinc-700">
-                  All History
+                  All
                 </button>
               </div>
               <div class="flex items-center gap-2">
-                <button id="dlCsvBtn_${containerIdSuffix}" type="button" class="soft-btn text-xs font-bold px-3 py-1.5 rounded-lg">
+                <button id="dlCsvBtn_${containerIdSuffix}" type="button" class="btn-soft text-xs font-bold px-3 py-1.5 rounded-lg">
                   Download CSV
                 </button>
-                <button id="dlPdfPrintBtn_${containerIdSuffix}" type="button" class="gold-btn text-xs font-bold px-3 py-1.5 rounded-lg">
-                  Report PDF / Print
+                <button id="dlPdfPrintBtn_${containerIdSuffix}" type="button" class="btn-gold text-xs font-bold px-3 py-1.5 rounded-lg">
+                  PDF / Print
                 </button>
               </div>
             </div>
 
-            <!-- Sales History List -->
             <div id="historyRows_${containerIdSuffix}" class="space-y-2 max-h-60 overflow-y-auto"></div>
           </div>
         `;
@@ -902,16 +913,16 @@
         function paintRows() {
           const metrics = computeSalesMetrics(activeDateFilter);
           if (!metrics.filteredBills.length) {
-            rowsBox.innerHTML = `<div class="text-center py-6 text-xs text-zinc-400">No sales found for selected filter</div>`;
+            rowsBox.innerHTML = `<div class="text-center py-6 text-xs text-zinc-400">No sales found</div>`;
             return;
           }
           rowsBox.innerHTML = metrics.filteredBills.map(b => `
-            <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-[#f0eadc] bg-white text-xs">
+            <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-[#efe8d8] bg-white text-xs">
               <div>
                 <div class="font-bold text-zinc-900">${escapeHtml(b.invoiceNo)} <span class="text-zinc-400 font-normal">• ${escapeHtml(getBillLocalDateKey(b))}</span></div>
                 <div class="text-[11px] text-zinc-500">${(b.items || []).length} item(s)${b.changeDue ? ` • Change: ${formatPKR(b.changeDue)}` : ""}</div>
               </div>
-              <div class="font-extrabold text-[#8c6514]">${formatPKR(b.grandTotal)}</div>
+              <div class="font-extrabold text-[#876010]">${formatPKR(b.grandTotal)}</div>
             </div>
           `).join("");
         }
@@ -945,7 +956,7 @@
           const url = URL.createObjectURL(blob);
           const a = document.createElement("a");
           a.href = url;
-          a.download = `sales-report-${activeDateFilter || "all"}.csv`;
+          a.download = `sales-${activeDateFilter || "all"}.csv`;
           a.click();
           URL.revokeObjectURL(url);
           recordDownloadAction();
@@ -959,9 +970,9 @@
           const area = document.getElementById("receiptPrintArea");
           area.innerHTML = `
             <div class="r-center r-bold" style="font-size:13px;">${escapeHtml(state.shopName || "VVIP MART POS")}</div>
-            <div class="r-center" style="font-size:10px;">Sales Summary Report (${escapeHtml(activeDateFilter || "All")})</div>
+            <div class="r-center" style="font-size:10px;">Sales Report (${escapeHtml(activeDateFilter || "All")})</div>
             <div class="r-line"></div>
-            <div class="r-row"><span>Bills Count:</span><span>${metrics.filteredBills.length}</span></div>
+            <div class="r-row"><span>Bills:</span><span>${metrics.filteredBills.length}</span></div>
             <div class="r-row r-bold"><span>Total Sales:</span><span>${formatPKR(metrics.filteredTotal)}</span></div>
             <div class="r-line"></div>
             ${metrics.filteredBills.slice(0, 60).map(b => `
@@ -1009,48 +1020,47 @@
         const body = document.getElementById("adminUnlockedBody");
         const isMaster = activeAdminRole === "master";
         document.getElementById("adminRoleSubtitle").textContent = isMaster
-          ? "Master Admin Access • Reports, Items, Import/Export & Cloud Sync"
-          : "Owner Access • Daily/Monthly Sales, Calendar History & Report Downloads";
+          ? "Master Admin • Reports, Items, CSV/JSON & Cloud Sync"
+          : "Owner View • Daily/Monthly Sales, Calendar & Downloads";
 
         body.innerHTML = `
           <div id="adminReportsSlot"></div>
           ${isMaster ? `
-            <div class="border-t border-[#ece5d5] pt-4 space-y-4">
-              <h4 class="font-bold text-sm uppercase tracking-wider text-[#8c6514]">Master Controls: Shop, Tax & Items</h4>
+            <div class="border-t border-[#e7dfc9] pt-4 space-y-4">
+              <h4 class="font-bold text-xs uppercase tracking-wider text-[#876010]">Master Controls</h4>
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <input id="cfgShopName" type="text" value="${escapeHtml(state.shopName || "")}" placeholder="Shop Name" class="rounded-xl border border-[#e3dac6] px-3 py-2 text-xs font-semibold" />
-                <input id="cfgTaxRate" type="number" min="0" max="100" step="any" value="${state.taxRate ?? 5}" placeholder="Tax %" class="rounded-xl border border-[#e3dac6] px-3 py-2 text-xs font-semibold" />
-                <input id="cfgTaxThreshold" type="number" min="0" step="any" value="${state.taxThreshold ?? 1000}" placeholder="Tax Above Amount" class="rounded-xl border border-[#e3dac6] px-3 py-2 text-xs font-semibold" />
+                <input id="cfgShopName" type="text" value="${escapeHtml(state.shopName || "")}" placeholder="Shop Name" class="rounded-xl border border-[#dfd5bc] px-3 py-2 text-xs font-semibold" />
+                <input id="cfgTaxRate" type="number" min="0" max="100" step="any" value="${state.taxRate ?? 5}" placeholder="Tax %" class="rounded-xl border border-[#dfd5bc] px-3 py-2 text-xs font-semibold" />
+                <input id="cfgTaxThreshold" type="number" min="0" step="any" value="${state.taxThreshold ?? 1000}" placeholder="Tax Above" class="rounded-xl border border-[#dfd5bc] px-3 py-2 text-xs font-semibold" />
               </div>
               <div class="flex flex-wrap gap-2">
-                <button id="saveCfgBtn" type="button" class="gold-btn text-xs font-bold px-4 py-2 rounded-xl">Save Shop & Tax</button>
-                <button id="exportJsonBtn" type="button" class="soft-btn text-xs font-bold px-4 py-2 rounded-xl">Export JSON Backup</button>
-                <label class="soft-btn text-xs font-bold px-4 py-2 rounded-xl cursor-pointer">
+                <button id="saveCfgBtn" type="button" class="btn-gold text-xs font-bold px-4 py-2 rounded-xl">Save Settings</button>
+                <button id="exportJsonBtn" type="button" class="btn-soft text-xs font-bold px-4 py-2 rounded-xl">Export JSON</button>
+                <label class="btn-soft text-xs font-bold px-4 py-2 rounded-xl cursor-pointer">
                   Import JSON
                   <input id="importJsonFile" type="file" accept=".json,application/json" class="hidden" />
                 </label>
-                <label class="soft-btn text-xs font-bold px-4 py-2 rounded-xl cursor-pointer">
-                  Import CSV (barcode,name,price)
+                <label class="btn-soft text-xs font-bold px-4 py-2 rounded-xl cursor-pointer">
+                  Import CSV
                   <input id="importCsvFile" type="file" accept=".csv,text/csv" class="hidden" />
                 </label>
               </div>
 
-              <!-- Add / Edit Item -->
-              <div class="p-3.5 rounded-xl bg-[#faf7f0] border border-[#ece5d5] space-y-2.5">
-                <div class="text-xs font-bold text-zinc-700">Add or Edit Item (${state.items.length} total)</div>
+              <div class="p-3.5 rounded-xl bg-[#faf7ef] border border-[#e7dfc9] space-y-2.5">
+                <div class="text-xs font-bold text-zinc-700">Add / Edit Item (${state.items.length})</div>
                 <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
-                  <input id="admItemBarcode" type="text" placeholder="Barcode" class="rounded-lg border border-[#decfa8] bg-white px-3 py-2 text-xs" />
-                  <input id="admItemName" type="text" placeholder="Item Name *" class="rounded-lg border border-[#decfa8] bg-white px-3 py-2 text-xs" />
-                  <input id="admItemPrice" type="number" min="0" step="any" placeholder="Price *" class="rounded-lg border border-[#decfa8] bg-white px-3 py-2 text-xs" />
-                  <button id="admSaveItemBtn" type="button" class="gold-btn rounded-lg px-3 py-2 text-xs font-bold">Save Item</button>
+                  <input id="admItemBarcode" type="text" placeholder="Barcode" class="rounded-lg border border-[#dccda6] bg-white px-3 py-2 text-xs" />
+                  <input id="admItemName" type="text" placeholder="Item Name *" class="rounded-lg border border-[#dccda6] bg-white px-3 py-2 text-xs" />
+                  <input id="admItemPrice" type="number" min="0" step="any" placeholder="Price *" class="rounded-lg border border-[#dccda6] bg-white px-3 py-2 text-xs" />
+                  <button id="admSaveItemBtn" type="button" class="btn-gold rounded-lg px-3 py-2 text-xs font-bold">Save Item</button>
                 </div>
                 <div class="max-h-44 overflow-y-auto space-y-1.5 pt-2">
                   ${state.items.map(it => `
-                    <div class="flex items-center justify-between text-xs bg-white px-3 py-2 rounded-lg border border-[#f0eadc]">
+                    <div class="flex items-center justify-between text-xs bg-white px-3 py-2 rounded-lg border border-[#efe8d8]">
                       <span class="truncate"><b>${escapeHtml(it.name)}</b> <span class="text-zinc-400">(${escapeHtml(it.barcode || it.id)})</span> — ${formatPKR(it.price)}</span>
                       <div class="flex gap-1.5 shrink-0">
                         <button type="button" data-edit-item="${escapeHtml(it.id)}" class="px-2 py-1 rounded bg-amber-50 text-amber-800 font-bold">Edit</button>
-                        <button type="button" data-del-item="${escapeHtml(it.id)}" class="px-2 py-1 rounded bg-rose-50 text-rose-600 font-bold">Del</button>
+                        <button type="button" data-del-item="${escapeHtml(it.id)}" class="px-2 py-1 rounded bg-red-50 text-red-600 font-bold">Del</button>
                       </div>
                     </div>
                   `).join("")}
@@ -1074,7 +1084,7 @@
             renderHeader();
             renderCart();
             await syncToSupabase();
-            showToast("Shop & tax settings saved.");
+            showToast("Settings saved.");
           });
 
           document.getElementById("admSaveItemBtn").addEventListener("click", async () => {
@@ -1126,7 +1136,7 @@
             btn.addEventListener("click", async () => {
               const id = btn.getAttribute("data-del-item");
               const target = state.items.find(x => x.id === id);
-              if (!confirm(`Delete "${target ? target.name : id}" from catalog?`)) return;
+              if (!confirm(`Delete "${target ? target.name : id}"?`)) return;
               state.items = state.items.filter(x => x.id !== id);
               renderCatalog();
               renderUnlockedAdmin();
@@ -1148,7 +1158,7 @@
           document.getElementById("importJsonFile").addEventListener("change", (e) => {
             const file = e.target.files[0];
             if (!file) return;
-            if (!confirm("Import this JSON backup and replace current store data?")) {
+            if (!confirm("Import JSON backup and replace current data?")) {
               e.target.value = "";
               return;
             }
@@ -1165,7 +1175,7 @@
                 renderAll();
                 renderUnlockedAdmin();
                 await syncToSupabase();
-                showToast("JSON backup imported.");
+                showToast("JSON imported.");
               } catch (err) {
                 alert("Invalid JSON file.");
               }
@@ -1180,7 +1190,7 @@
             reader.onload = async () => {
               const lines = reader.result.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
               let added = 0;
-                       lines.forEach((line, idx) => {
+              lines.forEach((line, idx) => {
                 const parts = parseCsvLine(line);
                 if (idx === 0 && /barcode/i.test(parts[0] || "") && /name/i.test(parts[1] || "")) return;
                 const name = parts[1] || parts[0];
@@ -1211,7 +1221,7 @@
         statusEl.textContent = "Opening camera...";
 
         if (!window.Html5Qrcode) {
-          statusEl.textContent = "Camera library unavailable. Enter code manually below.";
+          statusEl.textContent = "Camera library not loaded. Enter code below.";
           return;
         }
 
@@ -1230,7 +1240,7 @@
           statusEl.textContent = "Point camera at barcode...";
         } catch (err) {
           cameraActive = false;
-          statusEl.textContent = "Camera access blocked or unavailable. Enter code manually below.";
+          statusEl.textContent = "Camera permission blocked/unavailable. Enter code below.";
         }
       }
 
@@ -1264,7 +1274,7 @@
         renderCart();
       }
 
-      // Event Listeners
+      // Listeners
       const searchEl = document.getElementById("searchScanInput");
       searchEl.addEventListener("input", (e) => {
         const val = e.target.value.trim();
@@ -1319,7 +1329,6 @@
         m.classList.remove("flex");
       });
 
-      // Secret 3-tap brand trigger -> quick reports drawer
       document.getElementById("secretBrandTrigger").addEventListener("click", () => {
         secretTapCount += 1;
         clearTimeout(secretTapTimer);
@@ -1330,7 +1339,6 @@
         }
       });
 
-      // Admin Modal & Dual PIN
       document.getElementById("openAdminModalBtn").addEventListener("click", openAdminModal);
       document.getElementById("closeAdminModalBtn").addEventListener("click", () => {
         const m = document.getElementById("adminModal");
@@ -1365,7 +1373,6 @@
         }
       });
 
-      // Camera Scanner
       document.getElementById("cameraScanBtn").addEventListener("click", openCameraScanner);
       document.getElementById("closeCameraModalBtn").addEventListener("click", closeCameraScanner);
       document.getElementById("applyManualCodeBtn").addEventListener("click", () => {
@@ -1374,7 +1381,6 @@
         closeCameraScanner();
       });
 
-      // Quick Item
       document.getElementById("quickAddOpenBtn").addEventListener("click", () => {
         const m = document.getElementById("quickItemModal");
         m.classList.remove("hidden");
@@ -1411,6 +1417,9 @@
         await syncToSupabase();
       });
 
+      window.addEventListener("online", () => pullFromSupabase());
+      window.addEventListener("offline", () => setSupabaseIndicator(false, "Supabase Disconnected"));
+
       // Init
       renderAll();
       pullFromSupabase();
@@ -1418,4 +1427,3 @@
   </script>
 </body>
 </html>
-  
