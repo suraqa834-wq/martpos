@@ -2,1071 +2,1420 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mart POS — VVIP Counter &amp; Cloud Sync</title>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Mart POS — VVIP Cloud Edition</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #f8fafc;
-      --surface: #ffffff;
-      --soft: #f8fafc;
-      --soft-2: #f1f5f9;
-      --border: #e2e8f0;
-      --border-strong: #cbd5e1;
-      --text: #0f172a;
-      --muted: #64748b;
-      --primary: #0f172a;
-      --accent: #15803d;
-      --accent-soft: #f0fdf4;
-      --danger: #b91c1c;
-      --danger-soft: #fef2f2;
-      --info: #1d4ed8;
-      --info-soft: #eff6ff;
-      --gold: #92400e;
-      --gold-bright: #d97706;
-      --gold-soft: #fffbeb;
-      --gold-border: #fcd34d;
-      --shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+      --bg-ivory: #faf8f4;
+      --card-surface: #ffffff;
+      --gold-primary: #b88b28;
+      --gold-dark: #8c6514;
+      --gold-soft: #fdf7e7;
+      --ink-main: #18181b;
+      --ink-muted: #64646e;
+      --line-soft: #ece5d5;
     }
-
     * { box-sizing: border-box; }
     body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: radial-gradient(circle at top, #fffdf9 0%, var(--bg-ivory) 55%, #f3eee3 100%);
+      color: var(--ink-main);
       margin: 0;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      background: linear-gradient(180deg, #ffffff 0%, var(--bg) 100%);
-      color: var(--text);
-      line-height: 1.45;
       min-height: 100vh;
     }
-
-    header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      padding: 14px 20px;
-      background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(8px);
-      border-bottom: 1px solid var(--border);
-      position: sticky;
-      top: 0;
-      z-index: 25;
-      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+    .font-royal { font-family: 'Cinzel', serif; }
+    .vvip-card {
+      background: var(--card-surface);
+      border: 1px solid var(--line-soft);
+      box-shadow: 0 12px 32px -18px rgba(24, 24, 27, 0.14);
     }
-
-    .brand-wrap { display: flex; flex-direction: column; gap: 4px; }
-    .brand {
-      font-weight: 800;
-      font-size: 20px;
-      letter-spacing: -0.02em;
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      flex-wrap: wrap;
+    .gold-btn {
+      background: linear-gradient(135deg, #c99a32 0%, #9b7016 100%);
+      color: #ffffff;
+      box-shadow: 0 8px 20px -8px rgba(155, 112, 22, 0.55);
+      transition: transform 0.15s ease, filter 0.15s ease;
     }
-    .vip-pill {
-      font-size: 10px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      padding: 3px 9px;
-      border-radius: 999px;
+    .gold-btn:hover { filter: brightness(1.04); }
+    .gold-btn:active { transform: scale(0.985); }
+    .soft-btn {
       background: var(--gold-soft);
-      color: var(--gold);
-      border: 1px solid var(--gold-border);
+      color: var(--gold-dark);
+      border: 1px solid #e7d4a3;
+      transition: background 0.15s ease, transform 0.12s ease;
     }
+    .soft-btn:hover { background: #faefd3; }
+    .soft-btn:active { transform: scale(0.985); }
 
-    .status {
-      font-size: 12px;
-      color: var(--muted);
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      font-weight: 600;
-      word-break: break-word;
-    }
-    .dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: var(--accent);
-      display: inline-block;
-      flex-shrink: 0;
-      box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.15);
-    }
-
-    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
-
-    button {
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      padding: 9px 14px;
-      border-radius: 11px;
-      cursor: pointer;
-      font-weight: 700;
-      font-size: 13px;
-      transition: all 0.15s ease;
-    }
-
-    button:hover {
-      border-color: var(--border-strong);
-      background: var(--soft-2);
-    }
-
-    button.primary {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
-    button.primary:hover { opacity: 0.93; background: var(--primary); }
-
-    button.gold-btn {
-      background: var(--gold-soft);
-      color: var(--gold);
-      border-color: var(--gold-border);
-    }
-    button.gold-btn:hover { background: #fef3c7; }
-
-    button.success {
-      background: var(--accent);
-      color: #fff;
-      border-color: var(--accent);
-    }
-    button.success:hover { opacity: 0.93; background: var(--accent); }
-
-    button.info {
-      background: var(--info-soft);
-      color: var(--info);
-      border-color: #bfdbfe;
-    }
-    button.info:hover { background: #dbeafe; }
-
-    button.danger {
-      background: var(--danger-soft);
-      color: var(--danger);
-      border-color: #fecaca;
-    }
-    button.danger:hover { background: #fee2e2; }
-
-    main {
-      display: grid;
-      grid-template-columns: 1.25fr 1fr;
-      gap: 18px;
-      padding: 18px 20px;
-      max-width: 1360px;
-      margin: 0 auto;
-    }
-
-    @media (max-width: 900px) {
-      main { grid-template-columns: 1fr; padding: 14px; gap: 14px; }
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 18px;
-      box-shadow: var(--shadow);
-    }
-
-    .card-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 14px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--soft-2);
-    }
-
-    .card h2, .card h3 { margin: 0; }
-    .card h2 { font-size: 16px; font-weight: 800; letter-spacing: -0.01em; }
-    .card h3 { font-size: 14px; font-weight: 800; margin-bottom: 10px; }
-
-    .badge-count {
-      font-size: 12px;
-      color: var(--gold);
-      background: var(--gold-soft);
-      border: 1px solid var(--gold-border);
-      padding: 3px 10px;
-      border-radius: 999px;
-      font-weight: 700;
-    }
-
-    .row {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 12px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-
-    input {
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      padding: 10px 13px;
-      font-size: 14px;
-      color: var(--text);
-      background: var(--surface);
-      flex: 1;
-      min-width: 120px;
-      outline: none;
-    }
-
-    input:focus {
-      border-color: var(--gold-bright);
-      box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.12);
-    }
-
-    .items-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-      gap: 11px;
-      max-height: 62vh;
-      overflow-y: auto;
-      padding-right: 2px;
-    }
-
-    .item-btn {
-      text-align: left;
-      padding: 13px;
-      border-radius: 14px;
-      background: var(--soft);
-      border: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 10px;
-      min-height: 98px;
-    }
-
-    .item-btn:hover {
-      background: var(--surface);
-      border-color: var(--gold-bright);
-      transform: translateY(-1px);
-      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.05);
-    }
-
-    .item-name { font-weight: 800; font-size: 14px; color: var(--text); }
-    .item-barcode { font-size: 11px; color: var(--muted); font-weight: 600; margin-top: 3px; }
-    .item-price {
-      font-weight: 800;
-      font-size: 14px;
-      color: var(--accent);
-      background: var(--accent-soft);
-      border: 1px solid #bbf7d0;
-      padding: 3px 9px;
-      border-radius: 8px;
-      align-self: flex-start;
-    }
-
-    .empty-state {
-      grid-column: 1 / -1;
-      text-align: center;
-      padding: 28px 16px;
-      border: 1px dashed var(--border-strong);
-      border-radius: 14px;
-      background: var(--soft);
-      color: var(--muted);
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13px;
-      margin-bottom: 12px;
-    }
-
-    th, td {
-      padding: 9px 7px;
-      border-bottom: 1px solid var(--border);
-      text-align: left;
-    }
-
-    th {
-      color: var(--muted);
-      font-size: 12px;
-      font-weight: 700;
-      background: var(--soft);
-    }
-
-    .totals {
-      background: linear-gradient(180deg, #fffdf7 0%, var(--soft) 100%);
-      border: 1px solid var(--gold-border);
-      padding: 14px;
-      border-radius: 14px;
-      margin-bottom: 14px;
-      font-size: 14px;
-    }
-
-    .totals div {
-      display: flex;
-      justify-content: space-between;
-      margin-bottom: 7px;
-    }
-
-    .totals .grand {
-      font-weight: 800;
-      font-size: 18px;
-      border-top: 1px solid var(--border-strong);
-      padding-top: 10px;
-      margin-bottom: 0;
-      color: var(--text);
-    }
-
-    .hidden { display: none !important; }
-
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.48);
-      backdrop-filter: blur(3px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 40;
-    }
-
-    .modal {
-      background: var(--surface);
-      border-radius: 18px;
-      padding: 20px;
-      width: 100%;
-      max-width: 460px;
-      border: 1px solid var(--border);
-      box-shadow: 0 20px 44px rgba(15, 23, 42, 0.18);
-    }
-
-    video {
-      width: 100%;
-      max-height: 290px;
-      border-radius: 12px;
-      background: #0f172a;
-      object-fit: cover;
-    }
-
-    .bill-item-row {
-      padding: 7px 0;
-      border-bottom: 1px dashed var(--border);
-      display: flex;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
+    /* 80mm Thermal Print Styles */
+    #receiptPrintArea { display: none; }
     @media print {
-      body * { visibility: hidden; }
-      #receiptArea, #receiptArea * { visibility: visible; }
-      #receiptArea {
-        position: fixed;
-        left: 0;
-        top: 0;
-        width: 80mm;
-        padding: 4mm;
-        font-size: 12px;
+      @page {
+        size: 80mm auto;
+        margin: 2mm;
+      }
+      body > *:not(#receiptPrintArea) { display: none !important; }
+      #receiptPrintArea {
+        display: block !important;
+        width: 76mm;
+        margin: 0 auto;
+        font-family: 'Courier New', monospace;
+        font-size: 11px;
         color: #000;
+        background: #fff;
+      }
+      .r-center { text-align: center; }
+      .r-right { text-align: right; }
+      .r-bold { font-weight: 700; }
+      .r-line { border-top: 1px dashed #000; margin: 6px 0; }
+      .r-row { display: flex; justify-content: space-between; gap: 6px; margin: 2px 0; }
+      .r-items-head, .r-item-row {
+        display: grid;
+        grid-template-columns: 1.6fr 0.5fr 0.8fr 0.9fr;
+        gap: 3px;
+        margin: 2px 0;
+        font-size: 10.5px;
       }
     }
   </style>
 </head>
 <body>
-  <header>
-    <div class="brand-wrap">
-      <div class="brand">
-        <span id="shopTitle">Mart POS</span>
-        <span class="vip-pill">VVIP Cloud Edition</span>
+  <!-- Rush-Hour Toast Notification -->
+  <div id="posToast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-2xl bg-zinc-900 text-white px-4 py-3 text-xs font-semibold shadow-xl border border-zinc-700"></div>
+
+  <!-- Top VVIP Header (3-tap brand logo/title opens quick reports drawer) -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-[#ece5d5]">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div id="secretBrandTrigger" class="flex items-center gap-3 cursor-pointer select-none">
+        <div class="w-10 h-10 rounded-xl gold-btn flex items-center justify-center font-royal font-bold text-base">V</div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span id="headerStoreName" class="font-royal font-bold text-base sm:text-lg tracking-wide text-zinc-900">VVIP MART POS</span>
+            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#fdf7e7] text-[#8c6514] border border-[#e7d4a3]">Sale Only</span>
+          </div>
+          <p id="headerStoreSub" class="text-xs text-zinc-500">Fast Counter • 80mm Thermal • Cloud Sync</p>
+        </div>
       </div>
-      <div class="status">
-        <span class="dot" id="statusDot"></span>
-        <span id="syncStatus">Connecting to Supabase...</span>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <span id="syncStatusBadge" class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span id="syncStatusText">Ready</span>
+        </span>
+        <button id="openQuickReportsBtn" type="button" class="soft-btn text-xs font-bold px-3.5 py-2 rounded-xl">
+          Reports & History
+        </button>
+        <button id="openAdminModalBtn" type="button" class="gold-btn text-xs font-bold px-3.5 py-2 rounded-xl">
+          Admin Panel
+        </button>
       </div>
-    </div>
-    <div class="actions">
-      <button class="gold-btn" onclick="openQuickAddModal()">+ Quick Item</button>
-      <button class="info" onclick="openCameraScanner()">Camera Scan</button>
-      <button onclick="syncNow()">Sync Now</button>
-      <button class="primary" onclick="openAdminGate()">Admin Panel</button>
     </div>
   </header>
 
-  <main>
-    <section class="card">
-      <div class="card-head">
-        <h2>Counter / Barcode &amp; Search</h2>
-        <span class="badge-count" id="itemCountBadge">0 Items</span>
+  <!-- Main Counter Grid -->
+  <main class="max-w-7xl mx-auto px-4 py-5 grid grid-cols-1 lg:grid-cols-12 gap-5">
+    <!-- Left 7 Cols: Search, Camera Scan & Catalog -->
+    <section class="lg:col-span-7 space-y-4">
+      <div class="vvip-card rounded-2xl p-4 space-y-3">
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <div class="relative flex-1">
+            <input
+              id="searchScanInput"
+              type="text"
+              autocomplete="off"
+              autofocus
+              placeholder="Scan barcode or type item name / code..."
+              class="w-full rounded-xl border border-[#e3dac6] bg-[#fffdf9] px-4 py-3 text-sm font-medium text-zinc-900 focus:outline-none focus:border-[#b88b28]"
+            />
+          </div>
+          <div class="flex gap-2">
+            <button id="cameraScanBtn" type="button" class="gold-btn px-4 py-3 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap">
+              Camera Scan
+            </button>
+            <button id="quickAddOpenBtn" type="button" class="soft-btn px-4 py-3 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap">
+              + Quick Item
+            </button>
+          </div>
+        </div>
+        <div class="flex items-center justify-between text-xs text-zinc-500 px-0.5">
+          <span id="catalogCountLabel">0 items loaded</span>
+          <span>Scanner auto-adds exact barcode • Press Enter to add top match</span>
+        </div>
       </div>
-      <div class="row">
-        <input id="scanInput" type="text" placeholder="Scan barcode or search item name..." oninput="renderItemsGrid()" autofocus />
-        <button class="primary" onclick="handleScanOrSearch()">Add / Find</button>
-        <button class="info" onclick="openCameraScanner()">Cam</button>
+
+      <div class="vvip-card rounded-2xl p-4">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="font-bold text-sm uppercase tracking-wider text-[#8c6514]">Items Catalog</h2>
+          <button id="clearSearchBtn" type="button" class="text-xs font-semibold text-zinc-500 hover:text-zinc-800">Reset Search</button>
+        </div>
+        <div id="catalogGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 max-h-[460px] overflow-y-auto pr-1"></div>
       </div>
-      <div class="items-grid" id="itemsGrid"></div>
     </section>
 
-    <section class="card">
-      <div class="card-head">
-        <h2>Current Bill</h2>
-        <span class="badge-count" id="cartCountBadge">0 Qty</span>
-      </div>
-      <table>
-        <thead>
-          <tr>
-            <th>Item</th>
-            <th>Qty</th>
-            <th>Total</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody id="cartBody"></tbody>
-      </table>
+    <!-- Right 5 Cols: Active Bill, Optional Cash/Change & Checkout -->
+    <section class="lg:col-span-5">
+      <div class="vvip-card rounded-2xl p-4 space-y-4 sticky top-20">
+        <div class="flex items-center justify-between border-b border-[#f0eadc] pb-3">
+          <div>
+            <h2 class="font-bold text-base text-zinc-900">Current Sale Bill</h2>
+            <p id="activeInvoicePreview" class="text-xs text-zinc-500">Ready for items</p>
+          </div>
+          <button id="clearCartBtn" type="button" class="text-xs font-bold text-rose-600 hover:text-rose-700 px-2.5 py-1.5 rounded-lg bg-rose-50">
+            Clear Bill
+          </button>
+        </div>
 
-      <div class="totals">
-        <div><span>Subtotal</span><span id="subtotalText">Rs. 0</span></div>
-        <div><span>Tax (<span id="taxRateLabel">5</span>% if &gt; Rs. <span id="taxThresholdLabel">1000</span>)</span><span id="taxText">Rs. 0</span></div>
-        <div class="grand"><span>Grand Total</span><span id="grandTotalText">Rs. 0</span></div>
-      </div>
+        <div id="cartItemsList" class="space-y-2 max-h-60 overflow-y-auto pr-1">
+          <div class="text-center py-8 text-sm text-zinc-400">No items in current bill</div>
+        </div>
 
-      <div class="row" style="margin-bottom:0;">
-        <button class="danger" onclick="clearCart()">Clear</button>
-        <button class="success" style="flex:2" onclick="checkoutAndPrint()">Save Bill &amp; Print (80mm)</button>
+        <div class="bg-[#faf7f0] border border-[#ede4cf] rounded-xl p-3.5 space-y-2 text-sm">
+          <div class="flex justify-between text-zinc-600">
+            <span>Subtotal</span>
+            <span id="subtotalDisplay" class="font-semibold">PKR 0</span>
+          </div>
+          <div class="flex justify-between text-zinc-600">
+            <span id="taxLabelDisplay">Tax (Above 1,000)</span>
+            <span id="taxDisplay" class="font-semibold">PKR 0</span>
+          </div>
+          <div class="border-t border-[#e5dac2] pt-2 flex justify-between items-baseline">
+            <span class="font-bold text-zinc-900">Grand Total</span>
+            <span id="grandTotalDisplay" class="text-xl font-extrabold text-[#8c6514]">PKR 0</span>
+          </div>
+        </div>
+
+        <!-- Optional Cash Received & Change Due -->
+        <div class="border border-[#ece5d5] rounded-xl p-3 space-y-2.5 bg-white">
+          <div class="flex items-center justify-between">
+            <label for="cashReceivedInput" class="text-xs font-bold text-zinc-700">Cash Received (Optional)</label>
+            <span class="text-[11px] text-zinc-400">Leave blank for fast checkout</span>
+          </div>
+          <input
+            id="cashReceivedInput"
+            type="number"
+            min="0"
+            step="any"
+            placeholder="e.g. 5000 on an 800 bill"
+            class="w-full rounded-xl border border-[#e3dac6] px-3.5 py-2.5 text-sm font-semibold text-zinc-900 focus:outline-none focus:border-[#b88b28]"
+          />
+          <p id="cashShortWarning" class="hidden text-[11px] font-semibold text-amber-700">
+            Entered cash is less than Grand Total.
+          </p>
+          <div class="flex items-center justify-between text-xs pt-0.5">
+            <span class="font-semibold text-zinc-600">Change to Return:</span>
+            <span id="changeDueDisplay" class="text-sm font-extrabold text-emerald-700">PKR 0</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <button id="saveBillOnlyBtn" type="button" class="soft-btn py-3 rounded-xl text-xs sm:text-sm font-bold">
+            Save Bill
+          </button>
+          <button id="saveAndPrintBtn" type="button" class="gold-btn py-3 rounded-xl text-xs sm:text-sm font-bold">
+            Save & Print 80mm
+          </button>
+        </div>
       </div>
     </section>
   </main>
 
-  <!-- Quick Add Modal (Counter Mode - No PIN Needed) -->
-  <div class="modal-backdrop hidden" id="quickAddModal">
-    <div class="modal">
-      <h3>Quick Add New Item</h3>
-      <p style="font-size:12px; color:var(--muted); margin-top:0;">Naya item add karein — yeh list aur cloud dono mein save ho jayega:</p>
-      <div class="row">
-        <input id="quickBarcode" type="text" placeholder="Barcode (optional)" />
+  <!-- Quick Reports & Sales History Modal -->
+  <div id="quickReportsModal" class="fixed inset-0 z-40 hidden bg-black/50 backdrop-blur-xs items-center justify-center p-4">
+    <div class="vvip-card rounded-2xl w-full max-w-3xl max-h-[88vh] overflow-y-auto p-5 space-y-4">
+      <div class="flex items-center justify-between border-b border-[#efe8d8] pb-3">
+        <div>
+          <h3 class="font-bold text-lg text-zinc-900">Sales Summary & History</h3>
+          <p class="text-xs text-zinc-500">Shop local time • Daily, monthly, calendar filter & export</p>
+        </div>
+        <button id="closeQuickReportsBtn" type="button" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-zinc-100 text-zinc-700 hover:bg-zinc-200">
+          Close
+        </button>
       </div>
-      <div class="row">
-        <input id="quickName" type="text" placeholder="Item Name" />
-      </div>
-      <div class="row">
-        <input id="quickPrice" type="number" step="0.01" placeholder="Price (Rs.)" />
-      </div>
-      <div class="row" style="margin-bottom:0;">
-        <button class="success" onclick="saveQuickItemAndAdd()">Save &amp; Add to Bill</button>
-        <button onclick="closeQuickAddModal()">Cancel</button>
-      </div>
+      <div id="reportsMountArea"></div>
     </div>
   </div>
 
-  <!-- Admin Panel (Protected by PIN) -->
-  <section class="card hidden" id="adminPanel" style="max-width:1360px; margin:0 auto 22px;">
-    <div class="card-head">
-      <h2>Admin Settings, Inventory &amp; Bills</h2>
-      <div class="row" style="margin:0;">
-        <button onclick="exportJsonData()">Export JSON</button>
-        <button class="info" onclick="triggerImportFile()">Import JSON / CSV</button>
-        <input id="importFileInput" type="file" accept=".json,.csv,application/json,text/csv" class="hidden" onchange="handleImportFile(event)" />
-        <button class="danger" onclick="lockAdmin()">Lock Admin</button>
+  <!-- Dual-PIN Admin Modal (No default PIN hints shown) -->
+  <div id="adminModal" class="fixed inset-0 z-50 hidden bg-black/55 backdrop-blur-xs items-center justify-center p-4">
+    <div class="vvip-card rounded-2xl w-full max-w-4xl max-h-[90vh] overflow-y-auto p-5 space-y-4">
+      <div class="flex items-center justify-between border-b border-[#efe8d8] pb-3">
+        <div>
+          <h3 class="font-bold text-lg text-zinc-900">Admin Panel</h3>
+          <p id="adminRoleSubtitle" class="text-xs text-zinc-500">Enter your PIN to continue</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="lockAdminBtn" type="button" class="hidden text-xs font-bold px-3 py-1.5 rounded-lg bg-amber-50 text-amber-800 border border-amber-200">
+            Lock PIN
+          </button>
+          <button id="closeAdminModalBtn" type="button" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-zinc-100 text-zinc-700 hover:bg-zinc-200">
+            Close
+          </button>
+        </div>
       </div>
-    </div>
 
-    <div class="row">
-      <input id="cfgShopName" type="text" placeholder="Shop Name" />
-      <input id="cfgTaxRate" type="number" step="0.1" placeholder="Tax %" />
-      <input id="cfgTaxThreshold" type="number" placeholder="Tax Threshold (Rs.)" />
-      <button class="primary" onclick="saveSettings()">Save Settings</button>
-    </div>
-
-    <hr style="border:none; border-top:1px solid var(--border); margin:16px 0;" />
-
-    <h3>Inventory Items (<span id="adminItemCount">0</span>)</h3>
-    <table>
-      <thead>
-        <tr>
-          <th>Barcode</th>
-          <th>Name</th>
-          <th>Price</th>
-          <th>Action</th>
-        </tr>
-      </thead>
-      <tbody id="adminItemsBody"></tbody>
-    </table>
-
-    <h3>Recent Bills (<span id="billCount">0</span>)</h3>
-    <div id="recentBillsBox" style="font-size:13px; color:var(--muted);"></div>
-  </section>
-
-  <!-- PIN Modal -->
-  <div class="modal-backdrop hidden" id="pinModal">
-    <div class="modal">
-      <h3>Admin Panel Lock</h3>
-      <p style="font-size:13px; color:var(--muted); margin-top:0;">Admin settings kholne ke liye PIN darj karein.</p>
-      <div class="row" style="margin-bottom:6px;">
-        <input id="pinInput" type="password" placeholder="Enter PIN" />
-        <button class="primary" onclick="verifyPin()">Unlock</button>
-        <button onclick="closePinModal()">Cancel</button>
+      <!-- PIN Login Box -->
+      <div id="adminPinGate" class="max-w-sm mx-auto py-6 space-y-3">
+        <label for="adminPinInput" class="block text-xs font-bold uppercase tracking-wider text-zinc-600">Access PIN</label>
+        <input
+          id="adminPinInput"
+          type="password"
+          inputmode="numeric"
+          autocomplete="off"
+          placeholder="Enter PIN"
+          class="w-full rounded-xl border border-[#decfa8] bg-[#fffdf8] px-4 py-3 text-base font-bold tracking-widest text-zinc-900 focus:outline-none focus:border-[#b88b28]"
+        />
+        <p id="adminPinError" class="text-xs font-semibold text-rose-600 hidden">Invalid PIN. Please try again.</p>
+        <button id="adminPinSubmitBtn" type="button" class="w-full gold-btn py-3 rounded-xl text-sm font-bold">
+          Unlock Panel
+        </button>
       </div>
-      <div id="pinError" style="color:var(--danger); font-size:12px;"></div>
+
+      <!-- Unlocked Panel Container -->
+      <div id="adminUnlockedBody" class="hidden space-y-5"></div>
     </div>
   </div>
 
   <!-- Camera Scanner Modal -->
-  <div class="modal-backdrop hidden" id="cameraModal">
-    <div class="modal">
-      <h3>Camera Barcode Scanner</h3>
-      <p style="font-size:12px; color:var(--muted); margin-top:0;" id="cameraHint">Barcode ko camera ke saamne rakhein...</p>
-      <video id="scannerVideo" autoplay playsinline muted></video>
-      <div class="row" style="margin-top:12px; margin-bottom:0;">
-        <button onclick="closeCameraScanner()">Close Camera</button>
+  <div id="cameraModal" class="fixed inset-0 z-50 hidden bg-black/70 items-center justify-center p-4">
+    <div class="vvip-card rounded-2xl w-full max-w-md p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base text-zinc-900">Live Camera Barcode Scanner</h3>
+        <button id="closeCameraModalBtn" type="button" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-zinc-100 text-zinc-700">
+          Close
+        </button>
+      </div>
+      <div id="qrReaderBox" class="w-full rounded-xl overflow-hidden bg-zinc-950 min-h-[240px]"></div>
+      <p id="cameraStatusText" class="text-xs text-zinc-500">Starting camera...</p>
+      <div class="flex gap-2 pt-1">
+        <input
+          id="manualCameraCodeInput"
+          type="text"
+          placeholder="Or type/paste barcode manually..."
+          class="flex-1 rounded-xl border border-[#e3dac6] px-3 py-2 text-xs font-medium"
+        />
+        <button id="applyManualCodeBtn" type="button" class="soft-btn px-3.5 py-2 rounded-xl text-xs font-bold">
+          Add Code
+        </button>
       </div>
     </div>
   </div>
 
-  <!-- Printable Receipt -->
-  <div id="receiptArea"></div>
+  <!-- Quick Add Item Modal -->
+  <div id="quickItemModal" class="fixed inset-0 z-50 hidden bg-black/55 items-center justify-center p-4">
+    <div class="vvip-card rounded-2xl w-full max-w-md p-5 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base text-zinc-900">+ Quick Item</h3>
+        <button id="closeQuickItemBtn" type="button" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-zinc-100 text-zinc-700">Close</button>
+      </div>
+      <div class="space-y-2.5">
+        <input id="quickBarcodeInput" type="text" placeholder="Barcode (optional)" class="w-full rounded-xl border border-[#e3dac6] px-3.5 py-2.5 text-sm" />
+        <input id="quickNameInput" type="text" placeholder="Item Name *" class="w-full rounded-xl border border-[#e3dac6] px-3.5 py-2.5 text-sm" />
+        <input id="quickPriceInput" type="number" min="0" step="any" placeholder="Price (PKR) *" class="w-full rounded-xl border border-[#e3dac6] px-3.5 py-2.5 text-sm" />
+      </div>
+      <button id="saveQuickItemBtn" type="button" class="w-full gold-btn py-3 rounded-xl text-sm font-bold">
+        Save & Add to Bill
+      </button>
+    </div>
+  </div>
+
+  <!-- 80mm Receipt Print Container -->
+  <div id="receiptPrintArea"></div>
     <script>
-    const SUPABASE_URL = "https://thillvxjdowqwzxaejlj.supabase.co";
-    const SUPABASE_ANON_KEY = "sb_publishable_jgNDszgz1HRJImhtqIo2pg_FBBTqfQ7";
-    const ADMIN_PIN = "03231224080";
-    const STORE_ROW_ID = "main_shop";
-    const LOCAL_BACKUP_KEY = "mart_pos_vvip_backup_v1";
+    (function () {
+      // Supabase Keys & Target Row (Preserved)
+      const SUPABASE_URL = "https://thillvxjdowqwzxaejlj.supabase.co";
+      const SUPABASE_KEY = "sb_publishable_jgNDszgz1HRJImhtqIo2pg_FBBTqfQ7";
+      const TABLE_NAME = "pos_store";
+      const ROW_ID = "main_shop";
 
-    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      // Dual Access PINs
+      const OWNER_PIN = "123456789";
+      const MASTER_PIN = "03231224080";
 
-    let storeData = {
-      shopName: "Mart POS",
-      taxRate: 5,
-      taxThreshold: 1000,
-      items: [],
-      bills: []
-    };
+      const STORAGE_KEY = "mart_pos_vvip_state_v1";
+      const DOWNLOAD_STATS_KEY = "mart_pos_vvip_downloads_v1";
 
-    let cart = [];
-    let adminUnlocked = false;
-    let cameraStream = null;
-    let scanFrameId = null;
+      const SAMPLE_ITEMS = [
+        { id: "ITM-101", barcode: "890101", name: "Basmati Rice 5kg", price: 1450 },
+        { id: "ITM-102", barcode: "890102", name: "Cooking Oil 1L", price: 540 },
+        { id: "ITM-103", barcode: "890103", name: "Tea Pack 450g", price: 680 },
+        { id: "ITM-104", barcode: "890104", name: "Sugar 2kg", price: 320 },
+        { id: "ITM-105", barcode: "890105", name: "Dishwash Liquid", price: 250 }
+      ];
 
-    function formatErr(err) {
-      if (!err) return "Unknown error";
-      return err.message || err.details || err.hint || err.code || String(err);
-    }
+      // Local Shop Date Helper (Avoids UTC midnight shift)
+      function getLocalDateKey(dateObj = new Date()) {
+        const y = dateObj.getFullYear();
+        const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+        const d = String(dateObj.getDate()).padStart(2, "0");
+        return `${y}-${m}-${d}`;
+      }
 
-    function saveLocalBackup() {
-      try {
-        localStorage.setItem(LOCAL_BACKUP_KEY, JSON.stringify(storeData));
-      } catch (_) {}
-    }
+      function createDefaultState() {
+        return {
+          shopName: "VVIP MART POS",
+          shopSubtitle: "80mm Thermal • Sale Only",
+          taxEnabled: true,
+          taxThreshold: 1000,
+          taxRate: 5,
+          items: SAMPLE_ITEMS.slice(),
+          bills: [],
+          updatedAt: new Date().toISOString()
+        };
+      }
 
-    function loadLocalBackup() {
-      try {
-        const raw = localStorage.getItem(LOCAL_BACKUP_KEY);
-        if (!raw) return;
-        const parsed = JSON.parse(raw);
-        if (parsed && typeof parsed === "object") {
-          storeData = {
-            ...storeData,
+      let state = loadLocalState();
+      let cart = [];
+      let activeAdminRole = null; // null | "owner" | "master"
+      let html5QrCode = null;
+      let cameraActive = false;
+      let secretTapCount = 0;
+      let secretTapTimer = null;
+      let toastTimer = null;
+
+      function showToast(msg) {
+        const el = document.getElementById("posToast");
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.remove("hidden");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.add("hidden"), 2600);
+      }
+
+      function focusSearchBox() {
+        const inp = document.getElementById("searchScanInput");
+        if (inp) inp.focus();
+      }
+
+      function loadLocalState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createDefaultState();
+          const parsed = JSON.parse(raw);
+          return {
+            ...createDefaultState(),
             ...parsed,
-            items: Array.isArray(parsed.items) ? parsed.items : [],
+            items: Array.isArray(parsed.items) ? parsed.items : SAMPLE_ITEMS.slice(),
             bills: Array.isArray(parsed.bills) ? parsed.bills : []
           };
+        } catch (e) {
+          return createDefaultState();
         }
-      } catch (_) {}
-    }
+      }
 
-    function setStatus(msg, ok = true) {
-      document.getElementById("syncStatus").textContent = msg;
-      document.getElementById("statusDot").style.background = ok ? "#15803d" : "#b91c1c";
-    }
+      function saveLocalState() {
+        state.updatedAt = new Date().toISOString();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      }
 
-    async function loadFromCloud() {
-      loadLocalBackup();
-      renderAll();
-      setStatus("Syncing with Supabase...", true);
-      try {
-        if (!window.supabase) throw new Error("Supabase SDK failed to load");
-        const { data, error } = await sb
-          .from("pos_store")
-          .select("payload")
-          .eq("id", STORE_ROW_ID)
-          .single();
-
-        if (error) throw error;
-        if (data && data.payload && Object.keys(data.payload).length > 0) {
-          storeData = {
-            ...storeData,
-            ...data.payload,
-            items: Array.isArray(data.payload.items) ? data.payload.items : [],
-            bills: Array.isArray(data.payload.bills) ? data.payload.bills : []
+      function getDownloadRatioInfo() {
+        try {
+          const stats = JSON.parse(localStorage.getItem(DOWNLOAD_STATS_KEY) || "{}");
+          const count = Number(stats.count || 0);
+          const totalBills = state.bills.length || 1;
+          const ratioPct = Math.min(100, Math.round((count / totalBills) * 100));
+          return {
+            count,
+            lastAt: stats.lastAt || "Never",
+            ratioText: `${count} downloads / ${state.bills.length} bills (${ratioPct}%)`
           };
-          saveLocalBackup();
+        } catch (e) {
+          return { count: 0, lastAt: "Never", ratioText: `0 downloads / ${state.bills.length} bills` };
         }
-        setStatus("Connected to Supabase (VVIP Sync Ready)", true);
-      } catch (err) {
-        console.error(err);
-        setStatus("Local Backup Active — " + formatErr(err), false);
-      }
-      renderAll();
-    }
-
-    async function saveToCloud() {
-      saveLocalBackup();
-      setStatus("Saving to Supabase...", true);
-      try {
-        const { error } = await sb
-          .from("pos_store")
-          .upsert({
-            id: STORE_ROW_ID,
-            payload: storeData,
-            updated_at: new Date().toISOString()
-          });
-
-        if (error) throw error;
-        setStatus("VVIP Auto-Synced (" + new Date().toLocaleTimeString() + ")", true);
-      } catch (err) {
-        console.error(err);
-        setStatus("Saved Locally — " + formatErr(err), false);
-      }
-    }
-
-    function syncNow() {
-      loadFromCloud();
-    }
-
-    function addToCart(item) {
-      const existing = cart.find(c => c.name === item.name && Number(c.price) === Number(item.price));
-      if (existing) {
-        existing.qty += 1;
-      } else {
-        cart.push({
-          barcode: item.barcode || "",
-          name: item.name,
-          price: Number(item.price),
-          qty: 1
-        });
-      }
-      renderCart();
-    }
-
-    function openQuickAddModal(codeOrName = "") {
-      const clean = codeOrName.trim();
-      const isDigits = /^[0-9]+$/.test(clean);
-      document.getElementById("quickBarcode").value = isDigits ? clean : "";
-      document.getElementById("quickName").value = !isDigits ? clean : "";
-      document.getElementById("quickPrice").value = "";
-      document.getElementById("quickAddModal").classList.remove("hidden");
-      document.getElementById("quickName").focus();
-    }
-
-    function closeQuickAddModal() {
-      document.getElementById("quickAddModal").classList.add("hidden");
-      document.getElementById("scanInput").focus();
-    }
-
-    async function saveQuickItemAndAdd() {
-      const barcode = document.getElementById("quickBarcode").value.trim();
-      const name = document.getElementById("quickName").value.trim();
-      const price = Number(document.getElementById("quickPrice").value);
-
-      if (!name || isNaN(price) || price <= 0) {
-        alert("Item ka naam aur sahi price likhein.");
-        return;
       }
 
-      const newItem = { barcode, name, price };
-      const idx = storeData.items.findIndex(
-        it => (barcode && String(it.barcode) === barcode) ||
-              String(it.name).toLowerCase() === name.toLowerCase()
-      );
-      if (idx >= 0) {
-        storeData.items[idx] = newItem;
-      } else {
-        storeData.items.push(newItem);
-      }
-
-      addToCart(newItem);
-      closeQuickAddModal();
-      document.getElementById("scanInput").value = "";
-      await saveToCloud();
-      renderAll();
-    }
-
-    function handleScanOrSearch() {
-      const input = document.getElementById("scanInput");
-      const raw = input.value.trim();
-      const q = raw.toLowerCase();
-      if (!q) return;
-
-      const exactBarcode = storeData.items.find(
-        it => it.barcode && String(it.barcode).trim().toLowerCase() === q
-      );
-      const exactName = storeData.items.find(
-        it => String(it.name).trim().toLowerCase() === q
-      );
-      const found = exactBarcode || exactName;
-
-      if (found) {
-        addToCart(found);
-        input.value = "";
-        renderItemsGrid();
-        input.focus();
-      } else {
-        openQuickAddModal(raw);
-      }
-    }
-
-    document.getElementById("scanInput").addEventListener("keydown", e => {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        handleScanOrSearch();
-      }
-    });
-
-    async function openCameraScanner() {
-      const modal = document.getElementById("cameraModal");
-      const video = document.getElementById("scannerVideo");
-      const hint = document.getElementById("cameraHint");
-      modal.classList.remove("hidden");
-
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        hint.textContent = "Is browser mein camera support nahi hai. Barcode box mein type/scan karein.";
-        return;
-      }
-
-      try {
-        cameraStream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: { ideal: "environment" } }
-        });
-        video.srcObject = cameraStream;
-
-        if ("BarcodeDetector" in window) {
-          const detector = new window.BarcodeDetector({
-            formats: ["ean_13", "ean_8", "code_128", "code_39", "upc_a", "upc_e", "qr_code"]
-          });
-          hint.textContent = "Camera active hai — barcode samne layein...";
-
-          const detectLoop = async () => {
-            if (!cameraStream) return;
-            try {
-              if (video.readyState >= 2) {
-                const barcodes = await detector.detect(video);
-                if (barcodes && barcodes.length > 0) {
-                  const code = String(barcodes[0].rawValue || "").trim();
-                  if (code) {
-                    closeCameraScanner();
-                    onBarcodeDetected(code);
-                    return;
-                  }
-                }
-              }
-            } catch (_) {}
-            scanFrameId = requestAnimationFrame(detectLoop);
+      function recordDownloadAction() {
+        try {
+          const stats = JSON.parse(localStorage.getItem(DOWNLOAD_STATS_KEY) || "{}");
+          const next = {
+            count: Number(stats.count || 0) + 1,
+            lastAt: new Date().toLocaleString()
           };
-          scanFrameId = requestAnimationFrame(detectLoop);
-        } else {
-          hint.textContent = "Camera khula hai. Agar auto-detect na ho to neeche barcode likh kar Add / Find dabayein.";
+          localStorage.setItem(DOWNLOAD_STATS_KEY, JSON.stringify(next));
+        } catch (e) {}
+      }
+
+      function setSyncBadge(text, ok = true) {
+        const el = document.getElementById("syncStatusText");
+        const badge = document.getElementById("syncStatusBadge");
+        if (el) el.textContent = text;
+        if (badge) {
+          badge.className = ok
+            ? "inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200"
+            : "inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200";
         }
-      } catch (err) {
-        hint.textContent = "Camera permission allow karein ya HTTPS link kholein.";
-      }
-    }
-
-    function onBarcodeDetected(code) {
-      const found = storeData.items.find(
-        it => it.barcode && String(it.barcode).trim().toLowerCase() === code.toLowerCase()
-      );
-      if (found) {
-        addToCart(found);
-      } else {
-        openQuickAddModal(code);
-      }
-    }
-
-    function closeCameraScanner() {
-      if (scanFrameId) {
-        cancelAnimationFrame(scanFrameId);
-        scanFrameId = null;
-      }
-      if (cameraStream) {
-        cameraStream.getTracks().forEach(t => t.stop());
-        cameraStream = null;
-      }
-      const video = document.getElementById("scannerVideo");
-      video.srcObject = null;
-      document.getElementById("cameraModal").classList.add("hidden");
-    }
-
-    function changeQty(index, delta) {
-      cart[index].qty += delta;
-      if (cart[index].qty <= 0) cart.splice(index, 1);
-      renderCart();
-    }
-
-    function clearCart() {
-      cart = [];
-      renderCart();
-    }
-
-    function calculateTotals() {
-      const subtotal = cart.reduce((sum, row) => sum + Number(row.price) * Number(row.qty), 0);
-      const rate = Number(storeData.taxRate || 0);
-      const threshold = Number(storeData.taxThreshold || 0);
-      const tax = subtotal > threshold ? (subtotal * rate) / 100 : 0;
-      const grandTotal = subtotal + tax;
-      return { subtotal, tax, grandTotal };
-    }
-
-    function renderCart() {
-      const tbody = document.getElementById("cartBody");
-      tbody.innerHTML = "";
-
-      let totalQty = 0;
-      cart.forEach((row, idx) => {
-        totalQty += Number(row.qty);
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td><strong>${escapeHtml(row.name)}</strong></td>
-          <td>
-            <button onclick="changeQty(${idx}, -1)">-</button>
-            <strong style="margin:0 6px;">${row.qty}</strong>
-            <button onclick="changeQty(${idx}, 1)">+</button>
-          </td>
-          <td><strong>Rs. ${(row.price * row.qty).toFixed(0)}</strong></td>
-          <td><button class="danger" onclick="changeQty(${idx}, -999)">x</button></td>
-        `;
-        tbody.appendChild(tr);
-      });
-
-      document.getElementById("cartCountBadge").textContent = totalQty + " Qty";
-      const { subtotal, tax, grandTotal } = calculateTotals();
-      document.getElementById("subtotalText").textContent = "Rs. " + subtotal.toFixed(0);
-      document.getElementById("taxText").textContent = "Rs. " + tax.toFixed(0);
-      document.getElementById("grandTotalText").textContent = "Rs. " + grandTotal.toFixed(0);
-      document.getElementById("taxRateLabel").textContent = storeData.taxRate;
-      document.getElementById("taxThresholdLabel").textContent = storeData.taxThreshold;
-    }
-
-    async function checkoutAndPrint() {
-      if (!cart.length) {
-        alert("Bill mein koi item nahi hai.");
-        return;
       }
 
-      const { subtotal, tax, grandTotal } = calculateTotals();
-      const bill = {
-        id: "INV-" + Date.now().toString().slice(-6),
-        date: new Date().toLocaleString(),
-        items: [...cart],
-        subtotal,
-        tax,
-        grandTotal
-      };
-
-      storeData.bills.unshift(bill);
-      storeData.bills = storeData.bills.slice(0, 200);
-      await saveToCloud();
-
-      document.getElementById("receiptArea").innerHTML = `
-        <div style="text-align:center; font-weight:800; font-size:16px; letter-spacing:0.5px;">${escapeHtml(storeData.shopName)}</div>
-        <div style="text-align:center; font-size:11px; margin-bottom:6px;">${bill.id} | ${bill.date}</div>
-        <hr style="border:none; border-top:1px dashed #000;" />
-        ${bill.items.map(i => `<div style="display:flex; justify-content:space-between; margin:4px 0;"><span>${escapeHtml(i.name)} x${i.qty}</span><span>Rs. ${(i.price * i.qty).toFixed(0)}</span></div>`).join("")}
-        <hr style="border:none; border-top:1px dashed #000;" />
-        <div style="display:flex; justify-content:space-between;"><span>Subtotal:</span><span>Rs. ${subtotal.toFixed(0)}</span></div>
-        <div style="display:flex; justify-content:space-between;"><span>Tax:</span><span>Rs. ${tax.toFixed(0)}</span></div>
-        <div style="display:flex; justify-content:space-between; font-weight:800; font-size:14px; margin-top:4px;"><span>Total:</span><span>Rs. ${grandTotal.toFixed(0)}</span></div>
-        <div style="text-align:center; font-size:11px; margin-top:8px;">Thank You For Visiting</div>
-      `;
-
-      window.print();
-      cart = [];
-      renderCart();
-      renderAdmin();
-    }
-
-    function openAdminGate() {
-      if (adminUnlocked) {
-        document.getElementById("adminPanel").classList.remove("hidden");
-        return;
+      async function syncToSupabase() {
+        saveLocalState();
+        if (!SUPABASE_URL || !SUPABASE_KEY) {
+          setSyncBadge("Local Only", false);
+          return;
+        }
+        try {
+          setSyncBadge("Syncing...", true);
+          const res = await fetch(`${SUPABASE_URL}/rest/v1/${TABLE_NAME}?on_conflict=id`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "apikey": SUPABASE_KEY,
+              "Authorization": `Bearer ${SUPABASE_KEY}`,
+              "Prefer": "resolution=merge-duplicates,return=minimal"
+            },
+            body: JSON.stringify([{
+              id: ROW_ID,
+              payload: state,
+              updated_at: state.updatedAt
+            }])
+          });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          setSyncBadge("Cloud Synced", true);
+        } catch (err) {
+          setSyncBadge("Local Saved", false);
+        }
       }
-      document.getElementById("pinError").textContent = "";
-      document.getElementById("pinInput").value = "";
-      document.getElementById("pinModal").classList.remove("hidden");
-      document.getElementById("pinInput").focus();
-    }
 
-    function closePinModal() {
-      document.getElementById("pinModal").classList.add("hidden");
-    }
-
-    function verifyPin() {
-      const entered = document.getElementById("pinInput").value.trim();
-      if (entered === ADMIN_PIN) {
-        adminUnlocked = true;
-        closePinModal();
-        document.getElementById("adminPanel").classList.remove("hidden");
-        renderAdmin();
-      } else {
-        document.getElementById("pinError").textContent = "Galat PIN hai.";
-      }
-    }
-
-    function lockAdmin() {
-      adminUnlocked = false;
-      document.getElementById("adminPanel").classList.add("hidden");
-    }
-
-    async function saveSettings() {
-      storeData.shopName = document.getElementById("cfgShopName").value.trim() || "Mart POS";
-      storeData.taxRate = Number(document.getElementById("cfgTaxRate").value || 0);
-      storeData.taxThreshold = Number(document.getElementById("cfgTaxThreshold").value || 0);
-      await saveToCloud();
-      renderAll();
-    }
-
-    async function deleteItem(idx) {
-      storeData.items.splice(idx, 1);
-      await saveToCloud();
-      renderAll();
-    }
-
-    function exportJsonData() {
-      const blob = new Blob([JSON.stringify(storeData, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "mart-pos-vvip-backup.json";
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    function triggerImportFile() {
-      const input = document.getElementById("importFileInput");
-      input.value = "";
-      input.click();
-    }
-
-    async function handleImportFile(event) {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-
-      try {
-        const text = await file.text();
-        if (file.name.toLowerCase().endsWith(".csv")) {
-          const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-          const imported = [];
-          lines.forEach((line, i) => {
-            const parts = line.split(",").map(p => p.trim().replace(/^"|"$/g, ""));
-            if (i === 0 && parts[0].toLowerCase() === "barcode") return;
-            const barcode = parts[0] || "";
-            const name = parts[1] || "";
-            const price = Number(parts[2]);
-            if (name && !isNaN(price) && price > 0) {
-              imported.push({ barcode, name, price });
+      async function pullFromSupabase() {
+        if (!SUPABASE_URL || !SUPABASE_KEY) return;
+        try {
+          const res = await fetch(`${SUPABASE_URL}/rest/v1/${TABLE_NAME}?id=eq.${encodeURIComponent(ROW_ID)}&select=payload,updated_at`, {
+            headers: {
+              "apikey": SUPABASE_KEY,
+              "Authorization": `Bearer ${SUPABASE_KEY}`
             }
           });
-          if (!imported.length) {
-            alert("CSV mein valid items nahi mile. Format: barcode,name,price");
-            return;
+          if (!res.ok) return;
+          const rows = await res.json();
+          if (Array.isArray(rows) && rows.length > 0 && rows[0].payload) {
+            const cloud = rows[0].payload;
+            const localTime = new Date(state.updatedAt || 0).getTime();
+            const cloudTime = new Date(rows[0].updated_at || cloud.updatedAt || 0).getTime();
+            if (cloudTime > localTime) {
+              state = {
+                ...createDefaultState(),
+                ...cloud,
+                items: Array.isArray(cloud.items) ? cloud.items : state.items,
+                bills: Array.isArray(cloud.bills) ? cloud.bills : state.bills
+              };
+              saveLocalState();
+              renderAll();
+            }
+            setSyncBadge("Cloud Synced", true);
           }
-          storeData.items = imported;
-        } else {
-          const parsed = JSON.parse(text);
-          if (Array.isArray(parsed)) {
-            storeData.items = parsed;
-          } else if (parsed && typeof parsed === "object") {
-            if (Array.isArray(parsed.items)) storeData.items = parsed.items;
-            if (Array.isArray(parsed.bills)) storeData.bills = parsed.bills;
-            if (parsed.shopName) storeData.shopName = parsed.shopName;
-            if (parsed.taxRate !== undefined) storeData.taxRate = Number(parsed.taxRate);
-            if (parsed.taxThreshold !== undefined) storeData.taxThreshold = Number(parsed.taxThreshold);
+        } catch (err) {
+          setSyncBadge("Local Ready", false);
+        }
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function escapeCsvCell(val) {
+        const s = String(val ?? "");
+        if (/[",\r\n]/.test(s)) return `"${s.replace(/"/g, '""')}"`;
+        return s;
+      }
+
+      function parseCsvLine(line) {
+        const out = [];
+        let cur = "";
+        let inQuotes = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (ch === '"') {
+            if (inQuotes && line[i + 1] === '"') { cur += '"'; i++; }
+            else { inQuotes = !inQuotes; }
+          } else if (ch === "," && !inQuotes) {
+            out.push(cur.trim());
+            cur = "";
+          } else {
+            cur += ch;
           }
         }
-
-        await saveToCloud();
-        renderAll();
-        alert("Data import aur Supabase sync mukammal ho gaya!");
-      } catch (err) {
-        console.error(err);
-        alert("File import nahi ho saki. Sahi JSON ya CSV file chunein.");
-      }
-    }
-
-    function renderItemsGrid() {
-      const grid = document.getElementById("itemsGrid");
-      const searchVal = (document.getElementById("scanInput").value || "").trim().toLowerCase();
-      grid.innerHTML = "";
-      document.getElementById("itemCountBadge").textContent = storeData.items.length + " Items";
-
-      const filtered = searchVal
-        ? storeData.items.filter(item =>
-            String(item.name || "").toLowerCase().includes(searchVal) ||
-            String(item.barcode || "").toLowerCase().includes(searchVal)
-          )
-        : storeData.items;
-
-      if (!filtered.length) {
-        grid.innerHTML = `
-          <div class="empty-state">
-            <div style="font-weight:700; color:var(--text); margin-bottom:4px;">${searchVal ? "Koi matching item nahi mila" : "Abhi koi item add nahi hai"}</div>
-            <div style="font-size:12px;">"+ Quick Item" dabayein ya Admin Panel mein CSV/JSON import karein.</div>
-          </div>
-        `;
-        return;
+        out.push(cur.trim());
+        return out;
       }
 
-      filtered.forEach(item => {
-        const btn = document.createElement("button");
-        btn.className = "item-btn";
-        btn.onclick = () => addToCart(item);
-        btn.innerHTML = `
-          <div>
-            <div class="item-name">${escapeHtml(item.name)}</div>
-            <div class="item-barcode">${escapeHtml(item.barcode || "No Barcode")}</div>
+      function formatPKR(num) {
+        const val = Number(num || 0);
+        return "PKR " + val.toLocaleString("en-PK", { maximumFractionDigits: 2 });
+      }
+
+      function calculateCartTotals() {
+        const subtotal = cart.reduce((sum, row) => sum + Number(row.price) * Number(row.qty), 0);
+        const taxApplies = state.taxEnabled && subtotal > Number(state.taxThreshold || 1000);
+        const tax = taxApplies ? Math.round(subtotal * (Number(state.taxRate || 5) / 100) * 100) / 100 : 0;
+        const grandTotal = Math.round((subtotal + tax) * 100) / 100;
+
+        const rawCash = document.getElementById("cashReceivedInput").value;
+        const hasCash = rawCash !== "" && !Number.isNaN(Number(rawCash));
+        const cashReceived = hasCash ? Number(rawCash) : null;
+        const isShort = hasCash && cashReceived < grandTotal && grandTotal > 0;
+        const changeDue = hasCash && cashReceived > grandTotal
+          ? Math.round((cashReceived - grandTotal) * 100) / 100
+          : 0;
+
+        return { subtotal, tax, grandTotal, cashReceived, changeDue, isShort };
+      }
+
+      function renderHeader() {
+        document.getElementById("headerStoreName").textContent = state.shopName || "VVIP MART POS";
+        document.getElementById("headerStoreSub").textContent = state.shopSubtitle || "80mm Thermal • Sale Only";
+      }
+
+      function getFilteredItems() {
+        const q = (document.getElementById("searchScanInput").value || "").trim().toLowerCase();
+        return state.items.filter(item =>
+          (item.name || "").toLowerCase().includes(q) ||
+          (item.barcode || "").toLowerCase().includes(q) ||
+          (item.id || "").toLowerCase().includes(q)
+        );
+      }
+
+      function renderCatalog() {
+        const grid = document.getElementById("catalogGrid");
+        const filtered = getFilteredItems();
+
+        document.getElementById("catalogCountLabel").textContent = `${filtered.length} of ${state.items.length} items shown`;
+
+        if (!filtered.length) {
+          grid.innerHTML = `<div class="col-span-full text-center py-8 text-sm text-zinc-400">No matching item found</div>`;
+          return;
+        }
+
+        grid.innerHTML = filtered.map(item => `
+          <button
+            type="button"
+            data-add-id="${escapeHtml(item.id)}"
+            class="text-left p-3.5 rounded-xl border border-[#ece5d5] bg-[#fffdf9] hover:border-[#b88b28] hover:bg-[#fdf7e7]/60 transition flex flex-col justify-between gap-2"
+          >
+            <div>
+              <div class="text-[11px] font-mono text-zinc-400">${escapeHtml(item.barcode || item.id)}</div>
+              <div class="font-bold text-sm text-zinc-900 line-clamp-2">${escapeHtml(item.name)}</div>
+            </div>
+            <div class="font-extrabold text-sm text-[#8c6514]">${formatPKR(item.price)}</div>
+          </button>
+        `).join("");
+
+        grid.querySelectorAll("[data-add-id]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            addItemToCart(btn.getAttribute("data-add-id"));
+            focusSearchBox();
+          });
+        });
+      }
+
+      function addItemToCart(itemId) {
+        const item = state.items.find(i => i.id === itemId);
+        if (!item) return;
+        const existing = cart.find(c => c.id === item.id);
+        if (existing) {
+          existing.qty += 1;
+        } else {
+          cart.push({ id: item.id, name: item.name, price: Number(item.price), qty: 1 });
+        }
+        renderCart();
+      }
+
+      function renderCart() {
+        const list = document.getElementById("cartItemsList");
+        if (!cart.length) {
+          list.innerHTML = `<div class="text-center py-8 text-sm text-zinc-400">No items in current bill</div>`;
+        } else {
+          list.innerHTML = cart.map((row, idx) => `
+            <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-[#f0eadc] bg-[#fffdf9]">
+              <div class="min-w-0 flex-1">
+                <div class="text-xs font-bold text-zinc-900 truncate">${escapeHtml(row.name)}</div>
+                <div class="text-[11px] text-zinc-500">${formatPKR(row.price)} each</div>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" data-qty-dec="${idx}" class="w-7 h-7 rounded-lg bg-zinc-100 font-bold text-sm">-</button>
+                <span class="w-6 text-center text-xs font-bold">${row.qty}</span>
+                <button type="button" data-qty-inc="${idx}" class="w-7 h-7 rounded-lg bg-zinc-100 font-bold text-sm">+</button>
+                <button type="button" data-qty-del="${idx}" class="w-7 h-7 rounded-lg bg-rose-50 text-rose-600 font-bold text-xs">x</button>
+              </div>
+            </div>
+          `).join("");
+
+          list.querySelectorAll("[data-qty-dec]").forEach(b => b.addEventListener("click", () => {
+            const i = Number(b.getAttribute("data-qty-dec"));
+            if (cart[i].qty > 1) cart[i].qty -= 1;
+            else cart.splice(i, 1);
+            renderCart();
+          }));
+          list.querySelectorAll("[data-qty-inc]").forEach(b => b.addEventListener("click", () => {
+            const i = Number(b.getAttribute("data-qty-inc"));
+            cart[i].qty += 1;
+            renderCart();
+          }));
+          list.querySelectorAll("[data-qty-del]").forEach(b => b.addEventListener("click", () => {
+            const i = Number(b.getAttribute("data-qty-del"));
+            cart.splice(i, 1);
+            renderCart();
+          }));
+        }
+
+        const totals = calculateCartTotals();
+        document.getElementById("subtotalDisplay").textContent = formatPKR(totals.subtotal);
+        document.getElementById("taxLabelDisplay").textContent = state.taxEnabled
+          ? `Tax (${state.taxRate}% > ${Number(state.taxThreshold).toLocaleString()})`
+          : "Tax (Off)";
+        document.getElementById("taxDisplay").textContent = formatPKR(totals.tax);
+        document.getElementById("grandTotalDisplay").textContent = formatPKR(totals.grandTotal);
+        document.getElementById("changeDueDisplay").textContent = formatPKR(totals.changeDue);
+
+        const warnEl = document.getElementById("cashShortWarning");
+        if (totals.isShort) warnEl.classList.remove("hidden");
+        else warnEl.classList.add("hidden");
+      }
+
+      function buildBillObject() {
+        const totals = calculateCartTotals();
+        const now = new Date();
+        const localDate = getLocalDateKey(now);
+        const y2 = String(now.getFullYear()).slice(-2);
+        const mo = String(now.getMonth() + 1).padStart(2, "0");
+        const da = String(now.getDate()).padStart(2, "0");
+        const hh = String(now.getHours()).padStart(2, "0");
+        const mm = String(now.getMinutes()).padStart(2, "0");
+        const ss = String(now.getSeconds()).padStart(2, "0");
+
+        return {
+          invoiceNo: `INV-${y2}${mo}${da}-${hh}${mm}${ss}`,
+          createdAt: now.toISOString(),
+          dateKey: localDate,
+          items: cart.map(r => ({ ...r })),
+          subtotal: totals.subtotal,
+          tax: totals.tax,
+          grandTotal: totals.grandTotal,
+          cashReceived: totals.cashReceived,
+          changeDue: totals.changeDue
+        };
+      }
+
+      function printReceipt80mm(bill) {
+        const area = document.getElementById("receiptPrintArea");
+        const itemsHtml = bill.items.map(i => `
+          <div class="r-item-row">
+            <span>${escapeHtml(i.name)}</span>
+            <span class="r-right">${i.qty}</span>
+            <span class="r-right">${Number(i.price).toFixed(0)}</span>
+            <span class="r-right">${(Number(i.price) * Number(i.qty)).toFixed(0)}</span>
           </div>
-          <div class="item-price">Rs. ${Number(item.price).toFixed(0)}</div>
+        `).join("");
+
+        area.innerHTML = `
+          <div class="r-center r-bold" style="font-size:14px;">${escapeHtml(state.shopName || "VVIP MART POS")}</div>
+          <div class="r-center" style="font-size:10px;">${escapeHtml(state.shopSubtitle || "Sale Receipt")}</div>
+          <div class="r-line"></div>
+          <div class="r-row"><span>Bill: ${escapeHtml(bill.invoiceNo)}</span><span>${new Date(bill.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span></div>
+          <div class="r-row"><span>Date: ${escapeHtml(bill.dateKey)}</span><span>CASH SALE</span></div>
+          <div class="r-line"></div>
+          <div class="r-items-head r-bold">
+            <span>Item</span><span class="r-right">Qty</span><span class="r-right">Rate</span><span class="r-right">Amt</span>
+          </div>
+          <div class="r-line"></div>
+          ${itemsHtml}
+          <div class="r-line"></div>
+          <div class="r-row"><span>Subtotal</span><span>${bill.subtotal.toFixed(2)}</span></div>
+          <div class="r-row"><span>Tax</span><span>${bill.tax.toFixed(2)}</span></div>
+          <div class="r-row r-bold" style="font-size:12.5px;"><span>TOTAL</span><span>PKR ${bill.grandTotal.toFixed(2)}</span></div>
+          ${bill.cashReceived !== null && bill.cashReceived !== undefined ? `
+            <div class="r-row"><span>Cash Received</span><span>${Number(bill.cashReceived).toFixed(2)}</span></div>
+            <div class="r-row r-bold"><span>Change Return</span><span>${Number(bill.changeDue || 0).toFixed(2)}</span></div>
+          ` : ""}
+          <div class="r-line"></div>
+          <div class="r-center" style="font-size:10px;">Thank You For Shopping!</div>
         `;
-        grid.appendChild(btn);
-      });
-    }
+        window.print();
+      }
 
-    function renderAdmin() {
-      document.getElementById("cfgShopName").value = storeData.shopName;
-      document.getElementById("cfgTaxRate").value = storeData.taxRate;
-      document.getElementById("cfgTaxThreshold").value = storeData.taxThreshold;
-      document.getElementById("adminItemCount").textContent = storeData.items.length;
+      async function finalizeBill(shouldPrint) {
+        if (!cart.length) {
+          showToast("Add at least one item to the bill first.");
+          focusSearchBox();
+          return;
+        }
+        const bill = buildBillObject();
+        state.bills.unshift(bill);
+        if (state.bills.length > 500) state.bills = state.bills.slice(0, 500);
+        document.getElementById("activeInvoicePreview").textContent = `Last: ${bill.invoiceNo} (${formatPKR(bill.grandTotal)})`;
+        cart = [];
+        document.getElementById("cashReceivedInput").value = "";
+        renderCart();
+        showToast(
+          bill.changeDue > 0
+            ? `Saved ${bill.invoiceNo} • Change Return: ${formatPKR(bill.changeDue)}`
+            : `Saved ${bill.invoiceNo} (${formatPKR(bill.grandTotal)})`
+        );
+        focusSearchBox();
+        await syncToSupabase();
+        if (shouldPrint) printReceipt80mm(bill);
+      }
 
-      const tbody = document.getElementById("adminItemsBody");
-      tbody.innerHTML = "";
-      storeData.items.forEach((it, idx) => {
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td>${escapeHtml(it.barcode || "-")}</td>
-          <td>${escapeHtml(it.name)}</td>
-          <td>Rs. ${Number(it.price).toFixed(0)}</td>
-          <td><button class="danger" onclick="deleteItem(${idx})">Delete</button></td>
+      function getBillLocalDateKey(b) {
+        if (b.dateKey && /^\d{4}-\d{2}-\d{2}$/.test(b.dateKey)) return b.dateKey;
+        if (b.createdAt) return getLocalDateKey(new Date(b.createdAt));
+        return "";
+      }
+
+      function computeSalesMetrics(selectedDateStr) {
+        const now = new Date();
+        const todayStr = getLocalDateKey(now);
+        const thisMonthPrefix = todayStr.slice(0, 7);
+
+        const prevMonthDate = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+        const lastMonthPrefix = `${prevMonthDate.getFullYear()}-${String(prevMonthDate.getMonth() + 1).padStart(2, "0")}`;
+
+        let todayTotal = 0, todayCount = 0;
+        let thisMonthTotal = 0, thisMonthCount = 0;
+        let lastMonthTotal = 0, lastMonthCount = 0;
+
+        state.bills.forEach(b => {
+          const amt = Number(b.grandTotal || 0);
+          const dk = getBillLocalDateKey(b);
+          if (dk === todayStr) { todayTotal += amt; todayCount += 1; }
+          if (dk.startsWith(thisMonthPrefix)) { thisMonthTotal += amt; thisMonthCount += 1; }
+          if (dk.startsWith(lastMonthPrefix)) { lastMonthTotal += amt; lastMonthCount += 1; }
+        });
+
+        const monthDiff = thisMonthTotal - lastMonthTotal;
+        const monthDiffLabel = lastMonthTotal > 0
+          ? `${monthDiff >= 0 ? "+" : ""}${Math.round((monthDiff / lastMonthTotal) * 100)}% vs last month`
+          : (thisMonthTotal > 0 ? "Active this month" : "No prior month baseline");
+
+        const filteredBills = selectedDateStr
+          ? state.bills.filter(b => getBillLocalDateKey(b) === selectedDateStr)
+          : state.bills;
+
+        const filteredTotal = filteredBills.reduce((s, b) => s + Number(b.grandTotal || 0), 0);
+
+        return {
+          todayStr, tod           todayStr, todayTotal, todayCount,
+          thisMonthTotal, thisMonthCount, monthDiffLabel,
+          lastMonthTotal, lastMonthCount,
+          filteredBills, filteredTotal
+        };
+      }
+
+      function buildReportsHTML(containerIdSuffix) {
+        const dlInfo = getDownloadRatioInfo();
+        const todayDefault = getLocalDateKey();
+        const m = computeSalesMetrics("");
+
+        const last7 = [];
+        for (let i = 6; i >= 0; i--) {
+          const d = new Date();
+          d.setDate(d.getDate() - i);
+          const key = getLocalDateKey(d);
+          const sum = state.bills
+            .filter(b => getBillLocalDateKey(b) === key)
+            .reduce((acc, cur) => acc + Number(cur.grandTotal || 0), 0);
+          last7.push({ key: key.slice(5), sum });
+        }
+        const maxBar = Math.max(1, ...last7.map(x => x.sum));
+
+        return `
+          <div class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="p-3.5 rounded-xl bg-[#faf7f0] border border-[#eae0c9]">
+                <div class="text-xs text-zinc-500 font-semibold">Today Sales (${m.todayStr})</div>
+                <div class="text-lg font-extrabold text-zinc-900 mt-0.5">${formatPKR(m.todayTotal)}</div>
+                <div class="text-[11px] text-zinc-500">${m.todayCount} bills</div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-[#faf7f0] border border-[#eae0c9]">
+                <div class="text-xs text-zinc-500 font-semibold">This Month Sales</div>
+                <div class="text-lg font-extrabold text-[#8c6514] mt-0.5">${formatPKR(m.thisMonthTotal)}</div>
+                <div class="text-[11px] text-zinc-500">${m.thisMonthCount} bills • ${m.monthDiffLabel}</div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-[#faf7f0] border border-[#eae0c9]">
+                <div class="text-xs text-zinc-500 font-semibold">Last Month Sales</div>
+                <div class="text-lg font-extrabold text-zinc-900 mt-0.5">${formatPKR(m.lastMonthTotal)}</div>
+                <div class="text-[11px] text-zinc-500">${m.lastMonthCount} bills</div>
+              </div>
+            </div>
+
+            <!-- Last 7 Days Graphical Sales + Download Ratio -->
+            <div class="p-3.5 rounded-xl border border-[#ece5d5] bg-white space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-zinc-700">Last 7 Days Graphical Sales</span>
+                <span class="text-xs font-semibold text-[#8c6514] bg-[#fdf7e7] px-2.5 py-1 rounded-lg border border-[#e7d4a3]">
+                  Download Ratio: ${dlInfo.ratioText}
+                </span>
+              </div>
+              <div class="grid grid-cols-7 gap-2 items-end h-24 pt-2">
+                ${last7.map(bar => {
+                  const pct = Math.max(8, Math.round((bar.sum / maxBar) * 100));
+                  return `
+                    <div class="flex flex-col items-center justify-end h-full gap-1">
+                      <div class="w-full rounded-t-md bg-gradient-to-t from-[#9b7016] to-[#d5a83c]" style="height:${pct}%" title="${bar.key}:${formatPKR(bar.sum)}"></div>
+                      <span class="text-[10px] text-zinc-500 font-semibold">${bar.key}</span>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+
+            <!-- Calendar Filter & Download Controls -->
+            <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-[#faf7f0] border border-[#ece5d5]">
+              <div class="flex items-center gap-2 flex-wrap">
+                <label class="text-xs font-bold text-zinc-700">Calendar Date:</label>
+                <input id="calDate_${containerIdSuffix}" type="date" value="${todayDefault}" class="rounded-lg border border-[#decfa8] bg-white px-2.5 py-1.5 text-xs font-semibold" />
+                <button id="showAllBillsBtn_${containerIdSuffix}" type="button" class="text-xs font-bold px-2.5 py-1.5 rounded-lg bg-white border border-zinc-200 text-zinc-700">
+                  All History
+                </button>
+              </div>
+              <div class="flex items-center gap-2">
+                <button id="dlCsvBtn_${containerIdSuffix}" type="button" class="soft-btn text-xs font-bold px-3 py-1.5 rounded-lg">
+                  Download CSV
+                </button>
+                <button id="dlPdfPrintBtn_${containerIdSuffix}" type="button" class="gold-btn text-xs font-bold px-3 py-1.5 rounded-lg">
+                  Report PDF / Print
+                </button>
+              </div>
+            </div>
+
+            <!-- Sales History List -->
+            <div id="historyRows_${containerIdSuffix}" class="space-y-2 max-h-60 overflow-y-auto"></div>
+          </div>
         `;
-        tbody.appendChild(tr);
+      }
+
+      function bindReportsEvents(containerIdSuffix, mountEl) {
+        const dateInput = document.getElementById(`calDate_${containerIdSuffix}`);
+        const allBtn = document.getElementById(`showAllBillsBtn_${containerIdSuffix}`);
+        const csvBtn = document.getElementById(`dlCsvBtn_${containerIdSuffix}`);
+        const pdfBtn = document.getElementById(`dlPdfPrintBtn_${containerIdSuffix}`);
+        const rowsBox = document.getElementById(`historyRows_${containerIdSuffix}`);
+
+        let activeDateFilter = "";
+
+        function paintRows() {
+          const metrics = computeSalesMetrics(activeDateFilter);
+          if (!metrics.filteredBills.length) {
+            rowsBox.innerHTML = `<div class="text-center py-6 text-xs text-zinc-400">No sales found for selected filter</div>`;
+            return;
+          }
+          rowsBox.innerHTML = metrics.filteredBills.map(b => `
+            <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-[#f0eadc] bg-white text-xs">
+              <div>
+                <div class="font-bold text-zinc-900">${escapeHtml(b.invoiceNo)} <span class="text-zinc-400 font-normal">• ${escapeHtml(getBillLocalDateKey(b))}</span></div>
+                <div class="text-[11px] text-zinc-500">${(b.items || []).length} item(s)${b.changeDue ? ` • Change: ${formatPKR(b.changeDue)}` : ""}</div>
+              </div>
+              <div class="font-extrabold text-[#8c6514]">${formatPKR(b.grandTotal)}</div>
+            </div>
+          `).join("");
+        }
+
+        dateInput.addEventListener("change", () => {
+          activeDateFilter = dateInput.value;
+          paintRows();
+        });
+
+        allBtn.addEventListener("click", () => {
+          activeDateFilter = "";
+          paintRows();
+        });
+
+        csvBtn.addEventListener("click", () => {
+          const rows = computeSalesMetrics(activeDateFilter).filteredBills;
+          const header = ["Invoice", "Date", "Items", "Subtotal", "Tax", "GrandTotal", "CashReceived", "ChangeDue"];
+          const lines = [header.join(",")].concat(
+            rows.map(r => [
+              escapeCsvCell(r.invoiceNo),
+              escapeCsvCell(getBillLocalDateKey(r)),
+              escapeCsvCell((r.items || []).map(i => `${i.name} x${i.qty}`).join("; ")),
+              escapeCsvCell(r.subtotal || 0),
+              escapeCsvCell(r.tax || 0),
+              escapeCsvCell(r.grandTotal || 0),
+              escapeCsvCell(r.cashReceived ?? ""),
+              escapeCsvCell(r.changeDue ?? 0)
+            ].join(","))
+          );
+          const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = `sales-report-${activeDateFilter || "all"}.csv`;
+          a.click();
+          URL.revokeObjectURL(url);
+          recordDownloadAction();
+          mountEl.innerHTML = buildReportsHTML(containerIdSuffix);
+          bindReportsEvents(containerIdSuffix, mountEl);
+        });
+
+        pdfBtn.addEventListener("click", () => {
+          recordDownloadAction();
+          const metrics = computeSalesMetrics(activeDateFilter);
+          const area = document.getElementById("receiptPrintArea");
+          area.innerHTML = `
+            <div class="r-center r-bold" style="font-size:13px;">${escapeHtml(state.shopName || "VVIP MART POS")}</div>
+            <div class="r-center" style="font-size:10px;">Sales Summary Report (${escapeHtml(activeDateFilter || "All")})</div>
+            <div class="r-line"></div>
+            <div class="r-row"><span>Bills Count:</span><span>${metrics.filteredBills.length}</span></div>
+            <div class="r-row r-bold"><span>Total Sales:</span><span>${formatPKR(metrics.filteredTotal)}</span></div>
+            <div class="r-line"></div>
+            ${metrics.filteredBills.slice(0, 60).map(b => `
+              <div class="r-row" style="font-size:10px;"><span>${escapeHtml(b.invoiceNo)} (${escapeHtml(getBillLocalDateKey(b))})</span><span>${Number(b.grandTotal || 0).toFixed(0)}</span></div>
+            `).join("")}
+          `;
+          window.print();
+          mountEl.innerHTML = buildReportsHTML(containerIdSuffix);
+          bindReportsEvents(containerIdSuffix, mountEl);
+        });
+
+        paintRows();
+      }
+
+      function openQuickReports() {
+        const modal = document.getElementById("quickReportsModal");
+        const mount = document.getElementById("reportsMountArea");
+        mount.innerHTML = buildReportsHTML("quick");
+        bindReportsEvents("quick", mount);
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+      }
+
+      function openAdminModal() {
+        const modal = document.getElementById("adminModal");
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+        document.getElementById("adminPinError").classList.add("hidden");
+        if (!activeAdminRole) {
+          document.getElementById("adminPinGate").classList.remove("hidden");
+          document.getElementById("adminUnlockedBody").classList.add("hidden");
+          document.getElementById("lockAdminBtn").classList.add("hidden");
+          document.getElementById("adminPinInput").value = "";
+          document.getElementById("adminPinInput").focus();
+        } else {
+          renderUnlockedAdmin();
+        }
+      }
+
+      function renderUnlockedAdmin() {
+        document.getElementById("adminPinGate").classList.add("hidden");
+        document.getElementById("adminUnlockedBody").classList.remove("hidden");
+        document.getElementById("lockAdminBtn").classList.remove("hidden");
+
+        const body = document.getElementById("adminUnlockedBody");
+        const isMaster = activeAdminRole === "master";
+        document.getElementById("adminRoleSubtitle").textContent = isMaster
+          ? "Master Admin Access • Reports, Items, Import/Export & Cloud Sync"
+          : "Owner Access • Daily/Monthly Sales, Calendar History & Report Downloads";
+
+        body.innerHTML = `
+          <div id="adminReportsSlot"></div>
+          ${isMaster ? `
+            <div class="border-t border-[#ece5d5] pt-4 space-y-4">
+              <h4 class="font-bold text-sm uppercase tracking-wider text-[#8c6514]">Master Controls: Shop, Tax & Items</h4>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <input id="cfgShopName" type="text" value="${escapeHtml(state.shopName || "")}" placeholder="Shop Name" class="rounded-xl border border-[#e3dac6] px-3 py-2 text-xs font-semibold" />
+                <input id="cfgTaxRate" type="number" min="0" max="100" step="any" value="${state.taxRate ?? 5}" placeholder="Tax %" class="rounded-xl border border-[#e3dac6] px-3 py-2 text-xs font-semibold" />
+                <input id="cfgTaxThreshold" type="number" min="0" step="any" value="${state.taxThreshold ?? 1000}" placeholder="Tax Above Amount" class="rounded-xl border border-[#e3dac6] px-3 py-2 text-xs font-semibold" />
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button id="saveCfgBtn" type="button" class="gold-btn text-xs font-bold px-4 py-2 rounded-xl">Save Shop & Tax</button>
+                <button id="exportJsonBtn" type="button" class="soft-btn text-xs font-bold px-4 py-2 rounded-xl">Export JSON Backup</button>
+                <label class="soft-btn text-xs font-bold px-4 py-2 rounded-xl cursor-pointer">
+                  Import JSON
+                  <input id="importJsonFile" type="file" accept=".json,application/json" class="hidden" />
+                </label>
+                <label class="soft-btn text-xs font-bold px-4 py-2 rounded-xl cursor-pointer">
+                  Import CSV (barcode,name,price)
+                  <input id="importCsvFile" type="file" accept=".csv,text/csv" class="hidden" />
+                </label>
+              </div>
+
+              <!-- Add / Edit Item -->
+              <div class="p-3.5 rounded-xl bg-[#faf7f0] border border-[#ece5d5] space-y-2.5">
+                <div class="text-xs font-bold text-zinc-700">Add or Edit Item (${state.items.length} total)</div>
+                <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+                  <input id="admItemBarcode" type="text" placeholder="Barcode" class="rounded-lg border border-[#decfa8] bg-white px-3 py-2 text-xs" />
+                  <input id="admItemName" type="text" placeholder="Item Name *" class="rounded-lg border border-[#decfa8] bg-white px-3 py-2 text-xs" />
+                  <input id="admItemPrice" type="number" min="0" step="any" placeholder="Price *" class="rounded-lg border border-[#decfa8] bg-white px-3 py-2 text-xs" />
+                  <button id="admSaveItemBtn" type="button" class="gold-btn rounded-lg px-3 py-2 text-xs font-bold">Save Item</button>
+                </div>
+                <div class="max-h-44 overflow-y-auto space-y-1.5 pt-2">
+                  ${state.items.map(it => `
+                    <div class="flex items-center justify-between text-xs bg-white px-3 py-2 rounded-lg border border-[#f0eadc]">
+                      <span class="truncate"><b>${escapeHtml(it.name)}</b> <span class="text-zinc-400">(${escapeHtml(it.barcode || it.id)})</span> — ${formatPKR(it.price)}</span>
+                      <div class="flex gap-1.5 shrink-0">
+                        <button type="button" data-edit-item="${escapeHtml(it.id)}" class="px-2 py-1 rounded bg-amber-50 text-amber-800 font-bold">Edit</button>
+                        <button type="button" data-del-item="${escapeHtml(it.id)}" class="px-2 py-1 rounded bg-rose-50 text-rose-600 font-bold">Del</button>
+                      </div>
+                    </div>
+                  `).join("")}
+                </div>
+              </div>
+            </div>
+          ` : ""}
+        `;
+
+        const slot = document.getElementById("adminReportsSlot");
+        slot.innerHTML = buildReportsHTML("admin");
+        bindReportsEvents("admin", slot);
+
+        if (isMaster) {
+          let editingId = null;
+
+          document.getElementById("saveCfgBtn").addEventListener("click", async () => {
+            state.shopName = (document.getElementById("cfgShopName").value || "VVIP MART POS").trim();
+            state.taxRate = Number(document.getElementById("cfgTaxRate").value || 0);
+            state.taxThreshold = Number(document.getElementById("cfgTaxThreshold").value || 1000);
+            renderHeader();
+            renderCart();
+            await syncToSupabase();
+            showToast("Shop & tax settings saved.");
+          });
+
+          document.getElementById("admSaveItemBtn").addEventListener("click", async () => {
+            const barcode = document.getElementById("admItemBarcode").value.trim();
+            const name = document.getElementById("admItemName").value.trim();
+            const price = Number(document.getElementById("admItemPrice").value);
+            if (!name || Number.isNaN(price) || price < 0) {
+              showToast("Enter valid item name and price.");
+              return;
+            }
+            if (editingId) {
+              const target = state.items.find(x => x.id === editingId);
+              if (target) {
+                target.barcode = barcode || target.barcode;
+                target.name = name;
+                target.price = price;
+              }
+              editingId = null;
+            } else {
+              state.items.unshift({
+                id: "ITM-" + Date.now().toString().slice(-6),
+                barcode,
+                name,
+                price
+              });
+            }
+            document.getElementById("admItemBarcode").value = "";
+            document.getElementById("admItemName").value = "";
+            document.getElementById("admItemPrice").value = "";
+            renderCatalog();
+            renderUnlockedAdmin();
+            await syncToSupabase();
+            showToast("Item saved.");
+          });
+
+          body.querySelectorAll("[data-edit-item]").forEach(btn => {
+            btn.addEventListener("click", () => {
+              const found = state.items.find(x => x.id === btn.getAttribute("data-edit-item"));
+              if (!found) return;
+              editingId = found.id;
+              document.getElementById("admItemBarcode").value = found.barcode || "";
+              document.getElementById("admItemName").value = found.name || "";
+              document.getElementById("admItemPrice").value = found.price ?? 0;
+              document.getElementById("admItemName").focus();
+            });
+          });
+
+          body.querySelectorAll("[data-del-item]").forEach(btn => {
+            btn.addEventListener("click", async () => {
+              const id = btn.getAttribute("data-del-item");
+              const target = state.items.find(x => x.id === id);
+              if (!confirm(`Delete "${target ? target.name : id}" from catalog?`)) return;
+              state.items = state.items.filter(x => x.id !== id);
+              renderCatalog();
+              renderUnlockedAdmin();
+              await syncToSupabase();
+              showToast("Item deleted.");
+            });
+          });
+
+          document.getElementById("exportJsonBtn").addEventListener("click", () => {
+            const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `mart-pos-backup-${getLocalDateKey()}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+          });
+
+          document.getElementById("importJsonFile").addEventListener("change", (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            if (!confirm("Import this JSON backup and replace current store data?")) {
+              e.target.value = "";
+              return;
+            }
+            const reader = new FileReader();
+            reader.onload = async () => {
+              try {
+                const imported = JSON.parse(reader.result);
+                state = {
+                  ...createDefaultState(),
+                  ...imported,
+                  items: Array.isArray(imported.items) ? imported.items : state.items,
+                  bills: Array.isArray(imported.bills) ? imported.bills : state.bills
+                };
+                renderAll();
+                renderUnlockedAdmin();
+                await syncToSupabase();
+                showToast("JSON backup imported.");
+              } catch (err) {
+                alert("Invalid JSON file.");
+              }
+            };
+            reader.readAsText(file);
+          });
+
+          document.getElementById("importCsvFile").addEventListener("change", (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = async () => {
+              const lines = reader.result.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+              let added = 0;
+                       lines.forEach((line, idx) => {
+                const parts = parseCsvLine(line);
+                if (idx === 0 && /barcode/i.test(parts[0] || "") && /name/i.test(parts[1] || "")) return;
+                const name = parts[1] || parts[0];
+                const price = Number(parts[2] ?? parts[1]);
+                if (!name || Number.isNaN(price) || price < 0) return;
+                state.items.push({
+                  id: "ITM-" + Date.now().toString().slice(-5) + "-" + (++added),
+                  barcode: parts[1] ? parts[0] : "",
+                  name,
+                  price
+                });
+              });
+              renderCatalog();
+              renderUnlockedAdmin();
+              await syncToSupabase();
+              showToast(`${added} CSV items imported.`);
+            };
+            reader.readAsText(file);
+          });
+        }
+      }
+
+      async function openCameraScanner() {
+        const modal = document.getElementById("cameraModal");
+        const statusEl = document.getElementById("cameraStatusText");
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+        statusEl.textContent = "Opening camera...";
+
+        if (!window.Html5Qrcode) {
+          statusEl.textContent = "Camera library unavailable. Enter code manually below.";
+          return;
+        }
+
+        try {
+          if (!html5QrCode) html5QrCode = new Html5Qrcode("qrReaderBox");
+          cameraActive = true;
+          await html5QrCode.start(
+            { facingMode: "environment" },
+            { fps: 10, qrbox: { width: 220, height: 140 } },
+            (decodedText) => {
+              handleScannedCode(decodedText);
+              closeCameraScanner();
+            },
+            () => {}
+          );
+          statusEl.textContent = "Point camera at barcode...";
+        } catch (err) {
+          cameraActive = false;
+          statusEl.textContent = "Camera access blocked or unavailable. Enter code manually below.";
+        }
+      }
+
+      async function closeCameraScanner() {
+        const modal = document.getElementById("cameraModal");
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+        if (html5QrCode && cameraActive) {
+          try { await html5QrCode.stop(); } catch (e) {}
+          cameraActive = false;
+        }
+        focusSearchBox();
+      }
+
+      function handleScannedCode(code) {
+        const clean = (code || "").trim().toLowerCase();
+        if (!clean) return;
+        const exact = state.items.find(i => (i.barcode || "").trim().toLowerCase() === clean);
+        if (exact) {
+          addItemToCart(exact.id);
+          showToast(`Added: ${exact.name}`);
+        } else {
+          document.getElementById("searchScanInput").value = code.trim();
+          renderCatalog();
+        }
+      }
+
+      function renderAll() {
+        renderHeader();
+        renderCatalog();
+        renderCart();
+      }
+
+      // Event Listeners
+      const searchEl = document.getElementById("searchScanInput");
+      searchEl.addEventListener("input", (e) => {
+        const val = e.target.value.trim();
+        if (val.length >= 4) {
+          const exact = state.items.find(i => (i.barcode || "").trim() === val);
+          if (exact) {
+            addItemToCart(exact.id);
+            e.target.value = "";
+            showToast(`Added: ${exact.name}`);
+          }
+        }
+        renderCatalog();
       });
 
-      document.getElementById("billCount").textContent = storeData.bills.length;
-      document.getElementById("recentBillsBox").innerHTML = storeData.bills
-        .slice(0, 12)
-        .map(b => `<div class="bill-item-row"><span>${escapeHtml(b.id)} — ${escapeHtml(b.date)}</span><strong>Rs. ${Number(b.grandTotal).toFixed(0)}</strong></div>`)
-        .join("") || "Abhi koi bill save nahi hua.";
-    }
+      searchEl.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          const val = searchEl.value.trim();
+          if (!val) return;
+          const exact = state.items.find(i => (i.barcode || "").trim().toLowerCase() === val.toLowerCase());
+          const matches = getFilteredItems();
+          const pick = exact || (matches.length === 1 ? matches[0] : null);
+          if (pick) {
+            addItemToCart(pick.id);
+            searchEl.value = "";
+            renderCatalog();
+            showToast(`Added: ${pick.name}`);
+          }
+        }
+      });
 
-    function renderAll() {
-      document.getElementById("shopTitle").textContent = storeData.shopName;
-      renderItemsGrid();
-      renderCart();
-      if (adminUnlocked) renderAdmin();
-    }
+      document.getElementById("clearSearchBtn").addEventListener("click", () => {
+        searchEl.value = "";
+        renderCatalog();
+        focusSearchBox();
+      });
 
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, s => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[s]));
-    }
+      document.getElementById("cashReceivedInput").addEventListener("input", renderCart);
+      document.getElementById("clearCartBtn").addEventListener("click", () => {
+        cart = [];
+        document.getElementById("cashReceivedInput").value = "";
+        renderCart();
+        focusSearchBox();
+      });
+      document.getElementById("saveBillOnlyBtn").addEventListener("click", () => finalizeBill(false));
+      document.getElementById("saveAndPrintBtn").addEventListener("click", () => finalizeBill(true));
 
-    loadFromCloud();
+      document.getElementById("openQuickReportsBtn").addEventListener("click", openQuickReports);
+      document.getElementById("closeQuickReportsBtn").addEventListener("click", () => {
+        const m = document.getElementById("quickReportsModal");
+        m.classList.add("hidden");
+        m.classList.remove("flex");
+      });
+
+      // Secret 3-tap brand trigger -> quick reports drawer
+      document.getElementById("secretBrandTrigger").addEventListener("click", () => {
+        secretTapCount += 1;
+        clearTimeout(secretTapTimer);
+        secretTapTimer = setTimeout(() => { secretTapCount = 0; }, 900);
+        if (secretTapCount >= 3) {
+          secretTapCount = 0;
+          openQuickReports();
+        }
+      });
+
+      // Admin Modal & Dual PIN
+      document.getElementById("openAdminModalBtn").addEventListener("click", openAdminModal);
+      document.getElementById("closeAdminModalBtn").addEventListener("click", () => {
+        const m = document.getElementById("adminModal");
+        m.classList.add("hidden");
+        m.classList.remove("flex");
+      });
+      document.getElementById("lockAdminBtn").addEventListener("click", () => {
+        activeAdminRole = null;
+        openAdminModal();
+      });
+
+      function submitAdminPin() {
+        const pin = (document.getElementById("adminPinInput").value || "").trim();
+        if (pin === MASTER_PIN) {
+          activeAdminRole = "master";
+          document.getElementById("adminPinError").classList.add("hidden");
+          renderUnlockedAdmin();
+        } else if (pin === OWNER_PIN) {
+          activeAdminRole = "owner";
+          document.getElementById("adminPinError").classList.add("hidden");
+          renderUnlockedAdmin();
+        } else {
+          document.getElementById("adminPinError").classList.remove("hidden");
+        }
+      }
+
+      document.getElementById("adminPinSubmitBtn").addEventListener("click", submitAdminPin);
+      document.getElementById("adminPinInput").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          submitAdminPin();
+        }
+      });
+
+      // Camera Scanner
+      document.getElementById("cameraScanBtn").addEventListener("click", openCameraScanner);
+      document.getElementById("closeCameraModalBtn").addEventListener("click", closeCameraScanner);
+      document.getElementById("applyManualCodeBtn").addEventListener("click", () => {
+        handleScannedCode(document.getElementById("manualCameraCodeInput").value);
+        document.getElementById("manualCameraCodeInput").value = "";
+        closeCameraScanner();
+      });
+
+      // Quick Item
+      document.getElementById("quickAddOpenBtn").addEventListener("click", () => {
+        const m = document.getElementById("quickItemModal");
+        m.classList.remove("hidden");
+        m.classList.add("flex");
+        document.getElementById("quickNameInput").focus();
+      });
+      document.getElementById("closeQuickItemBtn").addEventListener("click", () => {
+        const m = document.getElementById("quickItemModal");
+        m.classList.add("hidden");
+        m.classList.remove("flex");
+      });
+      document.getElementById("saveQuickItemBtn").addEventListener("click", async () => {
+        const barcode = document.getElementById("quickBarcodeInput").value.trim();
+        const name = document.getElementById("quickNameInput").value.trim();
+        const price = Number(document.getElementById("quickPriceInput").value);
+        if (!name || Number.isNaN(price) || price < 0) {
+          showToast("Enter item name and valid price.");
+          return;
+        }
+        const newItem = {
+          id: "ITM-" + Date.now().toString().slice(-6),
+          barcode,
+          name,
+          price
+        };
+        state.items.unshift(newItem);
+        addItemToCart(newItem.id);
+        document.getElementById("quickBarcodeInput").value = "";
+        document.getElementById("quickNameInput").value = "";
+        document.getElementById("quickPriceInput").value = "";
+        document.getElementById("closeQuickItemBtn").click();
+        renderCatalog();
+        focusSearchBox();
+        await syncToSupabase();
+      });
+
+      // Init
+      renderAll();
+      pullFromSupabase();
+    })();
   </script>
 </body>
 </html>
+  
