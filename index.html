@@ -7,7 +7,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #ffffff;
+      --bg: #f8fafc;
       --surface: #ffffff;
       --soft: #f8fafc;
       --soft-2: #f1f5f9;
@@ -22,18 +22,21 @@
       --danger-soft: #fef2f2;
       --info: #1d4ed8;
       --info-soft: #eff6ff;
-      --gold: #a16207;
-      --gold-soft: #fefce8;
-      --shadow: 0 4px 18px rgba(15, 23, 42, 0.04);
+      --gold: #92400e;
+      --gold-bright: #d97706;
+      --gold-soft: #fffbeb;
+      --gold-border: #fcd34d;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
     }
 
     * { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
+      background: linear-gradient(180deg, #ffffff 0%, var(--bg) 100%);
       color: var(--text);
       line-height: 1.45;
+      min-height: 100vh;
     }
 
     header {
@@ -42,34 +45,36 @@
       justify-content: space-between;
       align-items: center;
       gap: 12px;
-      padding: 14px 18px;
-      background: var(--bg);
+      padding: 14px 20px;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--border);
       position: sticky;
       top: 0;
       z-index: 25;
-      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
     }
 
-    .brand-wrap { display: flex; flex-direction: column; gap: 3px; }
+    .brand-wrap { display: flex; flex-direction: column; gap: 4px; }
     .brand {
       font-weight: 800;
-      font-size: 19px;
+      font-size: 20px;
       letter-spacing: -0.02em;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 9px;
+      flex-wrap: wrap;
     }
     .vip-pill {
       font-size: 10px;
       font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
-      padding: 2px 8px;
+      letter-spacing: 0.08em;
+      padding: 3px 9px;
       border-radius: 999px;
       background: var(--gold-soft);
       color: var(--gold);
-      border: 1px solid #fde047;
+      border: 1px solid var(--gold-border);
     }
 
     .status {
@@ -77,33 +82,35 @@
       color: var(--muted);
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 7px;
+      font-weight: 600;
     }
     .dot {
-      width: 8px;
-      height: 8px;
+      width: 9px;
+      height: 9px;
       border-radius: 50%;
       background: var(--accent);
       display: inline-block;
+      box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.15);
     }
 
     .actions { display: flex; gap: 8px; flex-wrap: wrap; }
 
     button {
       border: 1px solid var(--border);
-      background: var(--bg);
+      background: var(--surface);
       color: var(--text);
-      padding: 9px 13px;
-      border-radius: 10px;
+      padding: 9px 14px;
+      border-radius: 11px;
       cursor: pointer;
-      font-weight: 600;
+      font-weight: 700;
       font-size: 13px;
       transition: all 0.15s ease;
     }
 
     button:hover {
       border-color: var(--border-strong);
-      background: var(--soft);
+      background: var(--soft-2);
     }
 
     button.primary {
@@ -111,14 +118,21 @@
       color: #fff;
       border-color: var(--primary);
     }
-    button.primary:hover { opacity: 0.92; background: var(--primary); }
+    button.primary:hover { opacity: 0.93; background: var(--primary); }
+
+    button.gold-btn {
+      background: var(--gold-soft);
+      color: var(--gold);
+      border-color: var(--gold-border);
+    }
+    button.gold-btn:hover { background: #fef3c7; }
 
     button.success {
       background: var(--accent);
       color: #fff;
       border-color: var(--accent);
     }
-    button.success:hover { opacity: 0.92; background: var(--accent); }
+    button.success:hover { opacity: 0.93; background: var(--accent); }
 
     button.info {
       background: var(--info-soft);
@@ -138,8 +152,8 @@
       display: grid;
       grid-template-columns: 1.25fr 1fr;
       gap: 18px;
-      padding: 18px;
-      max-width: 1340px;
+      padding: 18px 20px;
+      max-width: 1360px;
       margin: 0 auto;
     }
 
@@ -150,8 +164,8 @@
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
+      border-radius: 18px;
+      padding: 18px;
       box-shadow: var(--shadow);
     }
 
@@ -160,21 +174,23 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--soft-2);
     }
 
     .card h2, .card h3 { margin: 0; }
-    .card h2 { font-size: 16px; font-weight: 800; }
-    .card h3 { font-size: 14px; font-weight: 700; margin-bottom: 10px; }
+    .card h2 { font-size: 16px; font-weight: 800; letter-spacing: -0.01em; }
+    .card h3 { font-size: 14px; font-weight: 800; margin-bottom: 10px; }
 
     .badge-count {
       font-size: 12px;
-      color: var(--muted);
-      background: var(--soft);
-      border: 1px solid var(--border);
-      padding: 3px 9px;
+      color: var(--gold);
+      background: var(--gold-soft);
+      border: 1px solid var(--gold-border);
+      padding: 3px 10px;
       border-radius: 999px;
-      font-weight: 600;
+      font-weight: 700;
     }
 
     .row {
@@ -187,25 +203,25 @@
 
     input {
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
+      border-radius: 11px;
+      padding: 10px 13px;
       font-size: 14px;
       color: var(--text);
-      background: var(--bg);
+      background: var(--surface);
       flex: 1;
       min-width: 120px;
       outline: none;
     }
 
     input:focus {
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.06);
+      border-color: var(--gold-bright);
+      box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.12);
     }
 
     .items-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
-      gap: 10px;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 11px;
       max-height: 62vh;
       overflow-y: auto;
       padding-right: 2px;
@@ -213,33 +229,45 @@
 
     .item-btn {
       text-align: left;
-      padding: 12px;
-      border-radius: 12px;
+      padding: 13px;
+      border-radius: 14px;
       background: var(--soft);
       border: 1px solid var(--border);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 8px;
-      min-height: 92px;
+      gap: 10px;
+      min-height: 98px;
     }
 
     .item-btn:hover {
-      background: var(--bg);
-      border-color: var(--primary);
+      background: var(--surface);
+      border-color: var(--gold-bright);
       transform: translateY(-1px);
+      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.05);
     }
 
-    .item-name { font-weight: 700; font-size: 14px; color: var(--text); }
-    .item-barcode { font-size: 11px; color: var(--info); font-weight: 600; margin-top: 2px; }
+    .item-name { font-weight: 800; font-size: 14px; color: var(--text); }
+    .item-barcode { font-size: 11px; color: var(--muted); font-weight: 600; margin-top: 3px; }
     .item-price {
       font-weight: 800;
       font-size: 14px;
       color: var(--accent);
       background: var(--accent-soft);
-      padding: 3px 8px;
+      border: 1px solid #bbf7d0;
+      padding: 3px 9px;
       border-radius: 8px;
       align-self: flex-start;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 28px 16px;
+      border: 1px dashed var(--border-strong);
+      border-radius: 14px;
+      background: var(--soft);
+      color: var(--muted);
     }
 
     table {
@@ -263,10 +291,10 @@
     }
 
     .totals {
-      background: var(--soft);
-      border: 1px solid var(--border);
+      background: linear-gradient(180deg, #fffdf7 0%, var(--soft) 100%);
+      border: 1px solid var(--gold-border);
       padding: 14px;
-      border-radius: 12px;
+      border-radius: 14px;
       margin-bottom: 14px;
       font-size: 14px;
     }
@@ -279,7 +307,7 @@
 
     .totals .grand {
       font-weight: 800;
-      font-size: 17px;
+      font-size: 18px;
       border-top: 1px solid var(--border-strong);
       padding-top: 10px;
       margin-bottom: 0;
@@ -291,7 +319,8 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.45);
+      background: rgba(15, 23, 42, 0.48);
+      backdrop-filter: blur(3px);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -300,13 +329,13 @@
     }
 
     .modal {
-      background: var(--bg);
-      border-radius: 16px;
+      background: var(--surface);
+      border-radius: 18px;
       padding: 20px;
       width: 100%;
       max-width: 460px;
       border: 1px solid var(--border);
-      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.16);
+      box-shadow: 0 20px 44px rgba(15, 23, 42, 0.18);
     }
 
     video {
@@ -318,7 +347,7 @@
     }
 
     .bill-item-row {
-      padding: 6px 0;
+      padding: 7px 0;
       border-bottom: 1px dashed var(--border);
       display: flex;
       justify-content: space-between;
@@ -345,7 +374,7 @@
     <div class="brand-wrap">
       <div class="brand">
         <span id="shopTitle">Mart POS</span>
-        <span class="vip-pill">VVIP Cloud POS</span>
+        <span class="vip-pill">VVIP Cloud Edition</span>
       </div>
       <div class="status">
         <span class="dot" id="statusDot"></span>
@@ -353,6 +382,7 @@
       </div>
     </div>
     <div class="actions">
+      <button class="gold-btn" onclick="openQuickAddModal()">+ Quick Item</button>
       <button class="info" onclick="openCameraScanner()">Camera Scan</button>
       <button onclick="syncNow()">Sync Now</button>
       <button class="primary" onclick="openAdminGate()">Admin Panel</button>
@@ -366,7 +396,7 @@
         <span class="badge-count" id="itemCountBadge">0 Items</span>
       </div>
       <div class="row">
-        <input id="scanInput" type="text" placeholder="Scan barcode or search item name..." autofocus />
+        <input id="scanInput" type="text" placeholder="Scan barcode or search item name..." oninput="renderItemsGrid()" autofocus />
         <button class="primary" onclick="handleScanOrSearch()">Add / Find</button>
         <button class="info" onclick="openCameraScanner()">Cam</button>
       </div>
@@ -407,9 +437,9 @@
   <div class="modal-backdrop hidden" id="quickAddModal">
     <div class="modal">
       <h3>Quick Add New Item</h3>
-      <p style="font-size:12px; color:var(--muted); margin-top:0;">Ye barcode/item list mein nahi mila. Yahan naam aur price likh kar foran add karein:</p>
+      <p style="font-size:12px; color:var(--muted); margin-top:0;">Naya item add karein — yeh list aur cloud dono mein save ho jayega:</p>
       <div class="row">
-        <input id="quickBarcode" type="text" placeholder="Barcode" />
+        <input id="quickBarcode" type="text" placeholder="Barcode (optional)" />
       </div>
       <div class="row">
         <input id="quickName" type="text" placeholder="Item Name" />
@@ -425,7 +455,7 @@
   </div>
 
   <!-- Admin Panel (Protected by PIN) -->
-  <section class="card hidden" id="adminPanel" style="max-width:1340px; margin:0 auto 22px;">
+  <section class="card hidden" id="adminPanel" style="max-width:1360px; margin:0 auto 22px;">
     <div class="card-head">
       <h2>Admin Settings, Inventory &amp; Bills</h2>
       <div class="row" style="margin:0;">
@@ -492,9 +522,10 @@
   <div id="receiptArea"></div>
     <script>
     const SUPABASE_URL = "https://thillvxjdowqwzxaejlj.supabase.co";
-    const SUPABASE_ANON_KEY = "Sb_publishable_jgNDszgz1HRJImhtqIo2pg_FBBTqfQ7";
+    const SUPABASE_ANON_KEY = "sb_publishable_jgNDszgz1HRJImhtqIo2pg_FBBTqfQ7";
     const ADMIN_PIN = "03231224080";
     const STORE_ROW_ID = "main_shop";
+    const LOCAL_BACKUP_KEY = "mart_pos_vvip_backup_v1";
 
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
@@ -502,10 +533,7 @@
       shopName: "Mart POS",
       taxRate: 5,
       taxThreshold: 1000,
-      items: [
-        { barcode: "8961001001", name: "Sample Item 1", price: 250 },
-        { barcode: "8961001002", name: "Sample Item 2", price: 600 }
-      ],
+      items: [],
       bills: []
     };
 
@@ -514,12 +542,36 @@
     let cameraStream = null;
     let scanFrameId = null;
 
+    function saveLocalBackup() {
+      try {
+        localStorage.setItem(LOCAL_BACKUP_KEY, JSON.stringify(storeData));
+      } catch (_) {}
+    }
+
+    function loadLocalBackup() {
+      try {
+        const raw = localStorage.getItem(LOCAL_BACKUP_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") {
+          storeData = {
+            ...storeData,
+            ...parsed,
+            items: Array.isArray(parsed.items) ? parsed.items : [],
+            bills: Array.isArray(parsed.bills) ? parsed.bills : []
+          };
+        }
+      } catch (_) {}
+    }
+
     function setStatus(msg, ok = true) {
       document.getElementById("syncStatus").textContent = msg;
       document.getElementById("statusDot").style.background = ok ? "#15803d" : "#b91c1c";
     }
 
     async function loadFromCloud() {
+      loadLocalBackup();
+      renderAll();
       setStatus("Syncing with Supabase...", true);
       try {
         const { data, error } = await sb
@@ -529,23 +581,25 @@
           .single();
 
         if (error) throw error;
-        if (data && data.payload) {
+        if (data && data.payload && Object.keys(data.payload).length > 0) {
           storeData = {
             ...storeData,
             ...data.payload,
-            items: Array.isArray(data.payload.items) ? data.payload.items : storeData.items,
+            items: Array.isArray(data.payload.items) ? data.payload.items : [],
             bills: Array.isArray(data.payload.bills) ? data.payload.bills : []
           };
+          saveLocalBackup();
         }
-        setStatus("Connected to Supabase (Auto-Sync Ready)", true);
+        setStatus("Connected to Supabase (VVIP Sync Ready)", true);
       } catch (err) {
         console.error(err);
-        setStatus("Offline / Check Supabase connection", false);
+        setStatus("Local Backup Active — Check Supabase Sync", false);
       }
       renderAll();
     }
 
     async function saveToCloud() {
+      saveLocalBackup();
       setStatus("Saving to Supabase...", true);
       try {
         const { error } = await sb
@@ -557,10 +611,10 @@
           });
 
         if (error) throw error;
-        setStatus("Auto-Synced (" + new Date().toLocaleTimeString() + ")", true);
+        setStatus("VVIP Auto-Synced (" + new Date().toLocaleTimeString() + ")", true);
       } catch (err) {
         console.error(err);
-        setStatus("Sync failed — check connection", false);
+        setStatus("Saved Locally — Cloud Sync Pending", false);
       }
     }
 
@@ -632,14 +686,18 @@
       const q = raw.toLowerCase();
       if (!q) return;
 
-      const found = storeData.items.find(
-        it => (it.barcode && String(it.barcode).toLowerCase() === q) ||
-              String(it.name).toLowerCase().includes(q)
+      const exactBarcode = storeData.items.find(
+        it => it.barcode && String(it.barcode).trim().toLowerCase() === q
       );
+      const exactName = storeData.items.find(
+        it => String(it.name).trim().toLowerCase() === q
+      );
+      const found = exactBarcode || exactName;
 
       if (found) {
         addToCart(found);
         input.value = "";
+        renderItemsGrid();
         input.focus();
       } else {
         openQuickAddModal(raw);
@@ -756,13 +814,13 @@
         totalQty += Number(row.qty);
         const tr = document.createElement("tr");
         tr.innerHTML = `
-          <td>${escapeHtml(row.name)}</td>
+          <td><strong>${escapeHtml(row.name)}</strong></td>
           <td>
             <button onclick="changeQty(${idx}, -1)">-</button>
             <strong style="margin:0 6px;">${row.qty}</strong>
             <button onclick="changeQty(${idx}, 1)">+</button>
           </td>
-          <td>Rs. ${(row.price * row.qty).toFixed(0)}</td>
+          <td><strong>Rs. ${(row.price * row.qty).toFixed(0)}</strong></td>
           <td><button class="danger" onclick="changeQty(${idx}, -999)">x</button></td>
         `;
         tbody.appendChild(tr);
@@ -798,14 +856,15 @@
       await saveToCloud();
 
       document.getElementById("receiptArea").innerHTML = `
-        <div style="text-align:center; font-weight:700; font-size:15px;">${escapeHtml(storeData.shopName)}</div>
-        <div style="text-align:center; font-size:11px;">${bill.id} | ${bill.date}</div>
-        <hr/>
-        ${bill.items.map(i => `<div>${escapeHtml(i.name)} x${i.qty} — Rs. ${(i.price * i.qty).toFixed(0)}</div>`).join("")}
-        <hr/>
-        <div>Subtotal: Rs. ${subtotal.toFixed(0)}</div>
-        <div>Tax: Rs. ${tax.toFixed(0)}</div>
-        <div style="font-weight:700; font-size:14px;">Total: Rs. ${grandTotal.toFixed(0)}</div>
+        <div style="text-align:center; font-weight:800; font-size:16px; letter-spacing:0.5px;">${escapeHtml(storeData.shopName)}</div>
+        <div style="text-align:center; font-size:11px; margin-bottom:6px;">${bill.id} | ${bill.date}</div>
+        <hr style="border:none; border-top:1px dashed #000;" />
+        ${bill.items.map(i => `<div style="display:flex; justify-content:space-between; margin:4px 0;"><span>${escapeHtml(i.name)} x${i.qty}</span><span>Rs. ${(i.price * i.qty).toFixed(0)}</span></div>`).join("")}
+        <hr style="border:none; border-top:1px dashed #000;" />
+        <div style="display:flex; justify-content:space-between;"><span>Subtotal:</span><span>Rs. ${subtotal.toFixed(0)}</span></div>
+        <div style="display:flex; justify-content:space-between;"><span>Tax:</span><span>Rs. ${tax.toFixed(0)}</span></div>
+        <div style="display:flex; justify-content:space-between; font-weight:800; font-size:14px; margin-top:4px;"><span>Total:</span><span>Rs. ${grandTotal.toFixed(0)}</span></div>
+        <div style="text-align:center; font-size:11px; margin-top:8px;">Thank You For Visiting</div>
       `;
 
       window.print();
@@ -865,7 +924,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "mart-pos-backup.json";
+      a.download = "mart-pos-vvip-backup.json";
       a.click();
       URL.revokeObjectURL(url);
     }
@@ -924,10 +983,28 @@
 
     function renderItemsGrid() {
       const grid = document.getElementById("itemsGrid");
+      const searchVal = (document.getElementById("scanInput").value || "").trim().toLowerCase();
       grid.innerHTML = "";
       document.getElementById("itemCountBadge").textContent = storeData.items.length + " Items";
 
-      storeData.items.forEach(item => {
+      const filtered = searchVal
+        ? storeData.items.filter(item =>
+            String(item.name || "").toLowerCase().includes(searchVal) ||
+            String(item.barcode || "").toLowerCase().includes(searchVal)
+          )
+        : storeData.items;
+
+      if (!filtered.length) {
+        grid.innerHTML = `
+          <div class="empty-state">
+            <div style="font-weight:700; color:var(--text); margin-bottom:4px;">${searchVal ? "Koi matching item nahi mila" : "Abhi koi item add nahi hai"}</div>
+            <div style="font-size:12px;">"+ Quick Item" dabayein ya Admin Panel mein CSV/JSON import karein.</div>
+          </div>
+        `;
+        return;
+      }
+
+      filtered.forEach(item => {
         const btn = document.createElement("button");
         btn.className = "item-btn";
         btn.onclick = () => addToCart(item);
