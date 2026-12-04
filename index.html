@@ -84,6 +84,7 @@
       align-items: center;
       gap: 7px;
       font-weight: 600;
+      word-break: break-word;
     }
     .dot {
       width: 9px;
@@ -91,6 +92,7 @@
       border-radius: 50%;
       background: var(--accent);
       display: inline-block;
+      flex-shrink: 0;
       box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.15);
     }
 
@@ -542,6 +544,11 @@
     let cameraStream = null;
     let scanFrameId = null;
 
+    function formatErr(err) {
+      if (!err) return "Unknown error";
+      return err.message || err.details || err.hint || err.code || String(err);
+    }
+
     function saveLocalBackup() {
       try {
         localStorage.setItem(LOCAL_BACKUP_KEY, JSON.stringify(storeData));
@@ -574,6 +581,7 @@
       renderAll();
       setStatus("Syncing with Supabase...", true);
       try {
+        if (!window.supabase) throw new Error("Supabase SDK failed to load");
         const { data, error } = await sb
           .from("pos_store")
           .select("payload")
@@ -593,7 +601,7 @@
         setStatus("Connected to Supabase (VVIP Sync Ready)", true);
       } catch (err) {
         console.error(err);
-        setStatus("Local Backup Active — Check Supabase Sync", false);
+        setStatus("Local Backup Active — " + formatErr(err), false);
       }
       renderAll();
     }
@@ -614,7 +622,7 @@
         setStatus("VVIP Auto-Synced (" + new Date().toLocaleTimeString() + ")", true);
       } catch (err) {
         console.error(err);
-        setStatus("Saved Locally — Cloud Sync Pending", false);
+        setStatus("Saved Locally — " + formatErr(err), false);
       }
     }
 
